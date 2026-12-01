@@ -46,4 +46,17 @@ final class ServerResponseDecodingTests: NetworkingTestCase {
         XCTAssertNil(record.weight)
         XCTAssertNil(WorkoutSessionPreviousRecord(response: record))
     }
+
+    func testPreviousRecordWithMissingHistoryFieldsIsRejected() {
+        let malformed = PreviousExerciseRecordResponse(
+            exerciseId: "exercise-1",
+            hasPreviousRecord: true,
+            weight: nil,
+            reps: nil,
+            setIndex: nil,
+            performedAt: nil
+        )
+
+        XCTAssertNil(WorkoutSessionPreviousRecord(response: malformed))
+    }
 }

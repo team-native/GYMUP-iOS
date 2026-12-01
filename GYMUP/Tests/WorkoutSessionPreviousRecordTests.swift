@@ -57,6 +57,27 @@ final class WorkoutSessionPreviousRecordTests: XCTestCase {
     }
 
     @MainActor
+    func testHasPreviousRecordWithoutFieldsIsTreatedAsInvalidResponse() async throws {
+        let malformed = PreviousExerciseRecordResponse(
+            exerciseId: "bench-press",
+            hasPreviousRecord: true,
+            weight: nil,
+            reps: nil,
+            setIndex: nil,
+            performedAt: nil
+        )
+        let loader = PreviousRecordLoaderStub(outcomes: [.success(malformed)])
+        let viewModel = makeViewModel(loader: loader)
+
+        await viewModel.loadPreviousRecord(for: "bench-press")
+
+        let exercise = try XCTUnwrap(viewModel.plan.exercises.first { $0.id == "bench-press" })
+        XCTAssertTrue(exercise.usesSampleHistory)
+        XCTAssertNil(exercise.previousRecord)
+        XCTAssertEqual(viewModel.previousRecordError(for: "bench-press"), "이전 기록을 불러오지 못했어요.")
+    }
+
+    @MainActor
     func testRetrySuccessReplacesSampleAndClearsError() async throws {
         let record = response(hasPreviousRecord: true, weight: 72.5, reps: 6, setIndex: 4)
         let loader = PreviousRecordLoaderStub(outcomes: [
