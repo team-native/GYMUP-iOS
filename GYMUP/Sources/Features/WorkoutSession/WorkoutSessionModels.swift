@@ -6,11 +6,16 @@ struct WorkoutSessionPreviousRecord: Equatable {
     let setIndex: Int
     let performedAtLabel: String
 
-    init(response: PreviousExerciseRecordResponse) {
-        weightKilograms = response.weight
-        repetitions = response.reps
-        setIndex = response.setIndex
-        performedAtLabel = Self.dateLabel(from: response.performedAt)
+    init?(response: PreviousExerciseRecordResponse) {
+        guard response.hasPreviousRecord,
+              let weight = response.weight,
+              let reps = response.reps,
+              let setIndex = response.setIndex,
+              let performedAt = response.performedAt else { return nil }
+        weightKilograms = weight
+        repetitions = reps
+        self.setIndex = setIndex
+        performedAtLabel = Self.dateLabel(from: performedAt)
     }
 
     var performanceText: String {
