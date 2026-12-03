@@ -85,4 +85,14 @@ struct APIClient {
 
         return try decoder.decode(responseType, from: data)
     }
+
+    /// API 서버와 같은 출처의 URL일 때만 Bearer 인증 헤더 값을 돌려준다.
+    /// 외부 스토리지 같은 다른 출처에는 토큰이 새지 않도록 nil을 돌려준다.
+    func bearerAuthorization(forSameOriginURL url: URL) async throws -> String? {
+        guard url.isSameOrigin(as: environment.baseURL) else { return nil }
+        guard let token = try await tokenProvider.accessToken(), !token.isEmpty else {
+            throw APIClientError.missingBearerToken
+        }
+        return "Bearer \(token)"
+    }
 }
