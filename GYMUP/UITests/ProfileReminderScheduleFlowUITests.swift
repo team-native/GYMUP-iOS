@@ -2,7 +2,7 @@ import XCTest
 
 final class ProfileReminderScheduleFlowUITests: XCTestCase {
     func testReminderScheduleMatchesDesignAndPersistsSelectedWeekday() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES"]
         app.launchArguments += ["--uitest-ephemeral", "--uitest-reset-settings"]
         app.launch()

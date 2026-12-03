@@ -2,7 +2,7 @@ import XCTest
 
 final class SettingsPersistenceFlowUITests: XCTestCase {
     func testHapticsSettingSurvivesAppRelaunch() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES", "--uitest-ephemeral"]
         app.launch()
         XCTAssertTrue(app.buttons["마이"].waitForExistence(timeout: 15))

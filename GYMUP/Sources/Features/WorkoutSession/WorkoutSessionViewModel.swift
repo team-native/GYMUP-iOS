@@ -291,10 +291,13 @@ extension WorkoutSessionViewModel {
                 throw APIClientError.invalidResponse
             }
 
+            let previousRecord = WorkoutSessionPreviousRecord(response: response)
+            if response.hasPreviousRecord, previousRecord == nil {
+                throw APIClientError.invalidResponse
+            }
+
             plan.exercises[exerciseIndex].usesSampleHistory = false
-            plan.exercises[exerciseIndex].previousRecord = response.hasPreviousRecord
-                ? WorkoutSessionPreviousRecord(response: response)
-                : nil
+            plan.exercises[exerciseIndex].previousRecord = previousRecord
             previousRecordErrors.removeValue(forKey: exerciseID)
         } catch {
             guard !Task.isCancelled else { return }

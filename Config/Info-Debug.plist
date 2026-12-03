@@ -34,7 +34,7 @@
 		<string>spotify</string>
 	</array>
 	<key>GYMUP_API_BASE_URL</key>
-	<string>http://localhost:8000</string>
+	<string>https://gymup-dev.https.gsmsv.site</string>
 	<key>GYMUP_SPOTIFY_CLIENT_ID</key>
 	<string>$(GYMUP_SPOTIFY_CLIENT_ID)</string>
 	<key>GYMUP_SPOTIFY_REDIRECT_URI</key>

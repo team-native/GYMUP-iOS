@@ -38,3 +38,29 @@ struct APIEnvironment: Equatable {
         return url
     }
 }
+
+extension URL {
+    /// scheme·host·포트(생략 시 기본 포트)가 모두 같으면 같은 출처로 본다.
+    func isSameOrigin(as other: URL) -> Bool {
+        guard let scheme = scheme?.lowercased(),
+              let otherScheme = other.scheme?.lowercased(),
+              let host = host?.lowercased(),
+              let otherHost = other.host?.lowercased() else { return false }
+
+        return scheme == otherScheme
+            && host == otherHost
+            && effectivePort == other.effectivePort
+    }
+
+    private var effectivePort: Int? {
+        if let port { return port }
+        switch scheme?.lowercased() {
+        case "https":
+            return 443
+        case "http":
+            return 80
+        default:
+            return nil
+        }
+    }
+}

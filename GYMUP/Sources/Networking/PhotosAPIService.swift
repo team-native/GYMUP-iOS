@@ -171,6 +171,11 @@ struct PhotosAPIService {
             request.setValue(stringValue, forHTTPHeaderField: name)
         }
 
+        // 업로드 주소가 API 서버 자신이면 서버가 JWT로 사용자를 확인하므로 토큰을 붙인다.
+        if let authorization = try await client.bearerAuthorization(forSameOriginURL: url) {
+            request.setValue(authorization, forHTTPHeaderField: "Authorization")
+        }
+
         let (_, response) = try await uploadSession.upload(for: request, from: imageData)
         guard let httpResponse = response as? HTTPURLResponse,
               (200..<300).contains(httpResponse.statusCode) else {
@@ -220,35 +225,12 @@ final class PhotoUploadRedirectDelegate: NSObject, URLSessionTaskDelegate {
     ) {
         guard let originalURL = task.originalRequest?.url,
               let destinationURL = request.url,
-              hasSameOrigin(originalURL, destinationURL) else {
+              originalURL.isSameOrigin(as: destinationURL) else {
             completionHandler(nil)
             return
         }
 
         completionHandler(request)
-    }
-
-    private func hasSameOrigin(_ firstURL: URL, _ secondURL: URL) -> Bool {
-        guard let firstScheme = firstURL.scheme?.lowercased(),
-              let secondScheme = secondURL.scheme?.lowercased(),
-              let firstHost = firstURL.host?.lowercased(),
-              let secondHost = secondURL.host?.lowercased() else { return false }
-
-        return firstScheme == secondScheme
-            && firstHost == secondHost
-            && effectivePort(for: firstURL) == effectivePort(for: secondURL)
-    }
-
-    private func effectivePort(for url: URL) -> Int? {
-        if let port = url.port { return port }
-        switch url.scheme?.lowercased() {
-        case "https":
-            return 443
-        case "http":
-            return 80
-        default:
-            return nil
-        }
     }
 }
 

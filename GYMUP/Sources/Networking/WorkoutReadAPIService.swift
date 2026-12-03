@@ -41,7 +41,7 @@ struct NextWorkoutSetResponse: Codable, Equatable {
     let setIndex: Int
     let weight: Double
     let reps: Int
-    let restEndsAt: String
+    let restEndsAt: String?
 }
 
 protocol WorkoutNextSetReading {

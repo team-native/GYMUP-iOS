@@ -2,7 +2,7 @@ import XCTest
 
 final class PlateCalculatorFlowUITests: XCTestCase {
     func testRestScreenOpensAndClosesPlateCalculator() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES"]
         app.launchArguments += ["--uitest-ephemeral", "--uitest-disable-routine-server"]
         app.launch()
