@@ -2,7 +2,7 @@ import XCTest
 
 final class GrowthFlowUITests: XCTestCase {
     func testGrowthScreenUsesConfiguredGoalAndStartsWithoutSampleProgress() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         let goalStartDate = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
         let goalStartDateArgument = ISO8601DateFormatter().string(from: goalStartDate)
         app.launchArguments = [

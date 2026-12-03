@@ -2,7 +2,7 @@ import XCTest
 
 final class ProfileNotificationSettingsFlowUITests: XCTestCase {
     func testNotificationSettingsMatchDesignAndRetainToggleOnReturn() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES"]
         app.launchArguments += ["--uitest-ephemeral"]
         app.launch()

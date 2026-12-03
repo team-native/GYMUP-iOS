@@ -2,7 +2,7 @@ import XCTest
 
 final class RoutineSessionFlowUITests: XCTestCase {
     func testSelectedRoutineOpensItsFirstExercise() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES"]
         app.launchArguments += ["--uitest-ephemeral", "--uitest-disable-routine-server"]
         app.launch()
@@ -20,7 +20,7 @@ final class RoutineSessionFlowUITests: XCTestCase {
     }
 
     func testUnavailableExerciseVideoExplainsStatusAndReturnsToWorkout() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = [
             "-onboarding.completed", "YES", "--uitest-ephemeral", "--uitest-disable-routine-server"
         ]
@@ -47,7 +47,7 @@ final class RoutineSessionFlowUITests: XCTestCase {
     }
 
     func testRoutineContainingTimedExerciseCanStart() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES"]
         app.launchArguments += ["--uitest-ephemeral", "--uitest-disable-routine-server"]
         app.launch()
@@ -60,7 +60,7 @@ final class RoutineSessionFlowUITests: XCTestCase {
     }
 
     func testTimedPlankCompletesRestAndSavesHistory() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES"]
         app.launchArguments += ["--uitest-ephemeral", "--uitest-disable-routine-server"]
         app.launch()
@@ -187,7 +187,7 @@ final class RoutineSessionFlowUITests: XCTestCase {
     }
 
     func testHistoryOpensGrowthGraphFromWorkoutRecords() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES", "--uitest-g5-growth"]
         app.launchArguments += ["--uitest-ephemeral"]
         app.launch()
@@ -232,7 +232,7 @@ final class RoutineSessionFlowUITests: XCTestCase {
     }
 
     func testCompletionSummaryShowsCurrentSessionAndWeeklyProgress() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES", "--uitest-e1-completion"]
         app.launchArguments += ["--uitest-ephemeral"]
         app.launch()

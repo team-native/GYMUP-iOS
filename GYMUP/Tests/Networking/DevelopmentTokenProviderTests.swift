@@ -3,6 +3,16 @@ import XCTest
 @testable import GYMUP
 
 final class DevelopmentTokenProviderTests: NetworkingTestCase {
+    func testUITestOfflineEnvironmentDisablesServerServices() {
+        let offline = DebugOnboardingNetworking.makeAPIServiceContainer(
+            processEnvironment: [DebugOnboardingNetworking.uiTestOfflineEnvironmentKey: "1"]
+        )
+        let online = DebugOnboardingNetworking.makeAPIServiceContainer(processEnvironment: [:])
+
+        XCTAssertNil(offline)
+        XCTAssertNotNil(online)
+    }
+
     func testRequestsAndCachesLocalDevelopmentTokenWithoutBearerHeader() async throws {
         var capturedRequests: [URLRequest] = []
         StubURLProtocol.install { request in
