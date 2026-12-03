@@ -25,10 +25,11 @@ struct PreviousExerciseRecordQuery {
 struct PreviousExerciseRecordResponse: Codable, Equatable {
     let exerciseId: String
     let hasPreviousRecord: Bool
-    let weight: Double
-    let reps: Int
-    let setIndex: Int
-    let performedAt: String
+    // 서버는 이전 기록이 없으면 exerciseId와 hasPreviousRecord만 보낸다.
+    let weight: Double?
+    let reps: Int?
+    let setIndex: Int?
+    let performedAt: String?
 }
 
 protocol ExerciseGuidanceReading {
