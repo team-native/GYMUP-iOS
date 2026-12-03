@@ -2,7 +2,7 @@ import XCTest
 
 final class HomeDynamicTypeUITests: XCTestCase {
     func testHomeRemainsReadableAtLargestTextSize() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = [
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
             "-onboarding.completed", "YES",
