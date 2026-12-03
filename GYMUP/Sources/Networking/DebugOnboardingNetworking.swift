@@ -110,8 +110,15 @@ actor UITestOnboardingSubmissionService: OnboardingSubmissionServicing {
 }
 
 enum DebugOnboardingNetworking {
-    static func makeAPIServiceContainer(bundle: Bundle = .main) -> APIServiceContainer? {
-        APIServiceContainer(bundle: bundle) { environment in
+    /// UI 테스트가 이 값을 1로 넘기면 실제 서버에 연결하지 않는다. 서버 데이터에 따라 결과가 달라지지 않게 하기 위함이다.
+    static let uiTestOfflineEnvironmentKey = "GYMUP_UI_TEST_OFFLINE"
+
+    static func makeAPIServiceContainer(
+        bundle: Bundle = .main,
+        processEnvironment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> APIServiceContainer? {
+        guard processEnvironment[uiTestOfflineEnvironmentKey] != "1" else { return nil }
+        return APIServiceContainer(bundle: bundle) { environment in
             DevelopmentBearerTokenProvider(environment: environment)
         }
     }

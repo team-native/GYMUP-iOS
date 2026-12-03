@@ -2,7 +2,7 @@ import XCTest
 
 final class GoalUpdateFlowUITests: XCTestCase {
     func testGoalCreatedFromGrowthUpdatesOnReturnAndAfterRelaunch() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["-onboarding.completed", "YES", "--uitest-ephemeral",
                                "-onboarding.experience", "1", "-onboarding.purposes", "테스트", "-onboarding.frequency", "3"]
         app.launch()

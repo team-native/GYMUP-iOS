@@ -2,7 +2,7 @@ import XCTest
 
 final class OnboardingFlowUITests: XCTestCase {
     func testOnboardingMovesThroughAllScreensAndEntersHome() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments += ["--uitest-reset-onboarding"]
         app.launchArguments += ["--uitest-ephemeral"]
         app.launch()
@@ -54,7 +54,7 @@ final class OnboardingFlowUITests: XCTestCase {
     }
 
     func testOnboardingShowsServerErrorAndCanRetry() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["--uitest-reset-onboarding", "--uitest-ephemeral", "--uitest-onboarding-error"]
         app.launch()
 
@@ -93,7 +93,7 @@ final class OnboardingFlowUITests: XCTestCase {
     }
 
     func testOnboardingRequiresExplicitLocalContinueWhenServiceIsUnavailable() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = ["--uitest-reset-onboarding", "--uitest-no-onboarding-service"]
         app.launch()
 
@@ -138,7 +138,7 @@ final class OnboardingFlowUITests: XCTestCase {
     }
 
     func testMyProfileRemainsAccessibleAtLargeTextSize() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.offline()
         app.launchArguments = [
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
             "-onboarding.completed", "YES"
