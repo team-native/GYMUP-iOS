@@ -31,5 +31,8 @@ where Selection: CaseIterable & Hashable & RawRepresentable, Selection.RawValue 
         }
         .padding(2)
         .background(GymupColors.elevatedSurface, in: RoundedRectangle(cornerRadius: 9))
+        .onChange(of: selection) { _, _ in
+            GymupHaptics.play(.selection)
+        }
     }
 }

@@ -232,6 +232,7 @@ struct MainTabView: View {
 
     private func tab(_ value: GymupTab, title: String, icon: String) -> some View {
         Button {
+            if selection != value { GymupHaptics.play(.selection) }
             selection = value
         } label: {
             VStack(spacing: 4) {
