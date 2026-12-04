@@ -31,6 +31,10 @@ extension WorkoutSessionView {
                 guard newPhase == .active else { return }
                 refreshRestOnForeground()
             }
+            .onChange(of: isShowingServerActionError) { _, isShowing in
+                guard isShowing else { return }
+                GymupHaptics.play(.error)
+            }
             .alert(
                 isShowingServerActionError ? "서버 요청을 처리하지 못했어요" : "휴식 시간이 끝났어요",
                 isPresented: restAlertPresentation

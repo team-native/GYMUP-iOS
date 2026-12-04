@@ -81,6 +81,11 @@ struct WorkoutCompletionFlowView: View {
         }
         .tint(WorkoutCompletionColors.red)
         .preferredColorScheme(.dark)
+        .onChange(of: step) { _, newStep in
+            // 요약 다음의 레벨업·단계 상승·원판 해금 화면은 보상이므로 손끝으로도 알린다.
+            guard newStep != .summary else { return }
+            GymupHaptics.play(.reward)
+        }
     }
 
     private func advance(from currentStep: WorkoutCompletionStep) {
