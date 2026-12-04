@@ -4,25 +4,23 @@ struct HomeGrowthSummaryView: View {
     let growth: Int
     let nextPlateProgress: Int
     let progress: Double
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("GROWTH")
-                    .font(GymupTypography.label)
-                    .tracking(0.17)
-                    .foregroundStyle(GymupColors.secondaryText)
-                Text("\(growth)")
-                    .font(GymupTypography.metric)
-                    .tracking(0.13)
-                    .foregroundStyle(GymupColors.primaryText)
-                Text("/100")
-                    .font(GymupTypography.uiMedium)
-                    .foregroundStyle(GymupColors.tertiaryText)
-                Spacer()
-                Text("다음 원판까지 \(nextPlateProgress)")
-                    .font(GymupTypography.uiCaption)
-                    .foregroundStyle(GymupColors.secondaryText)
+            if dynamicTypeSize.isAccessibilitySize {
+                // 접근성 큰 글씨에서는 점수와 다음 원판 안내를 세로로 쌓아 카드 밖으로 넘치지 않게 한다.
+                VStack(alignment: .leading, spacing: 4) {
+                    score
+                    nextPlate
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    score
+                    Spacer()
+                    nextPlate
+                }
             }
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
@@ -36,4 +34,25 @@ struct HomeGrowthSummaryView: View {
         }
     }
 
+    private var score: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text("GROWTH")
+                .font(GymupTypography.label)
+                .tracking(0.17)
+                .foregroundStyle(GymupColors.secondaryText)
+            Text("\(growth)")
+                .font(GymupTypography.metric)
+                .tracking(0.13)
+                .foregroundStyle(GymupColors.primaryText)
+            Text("/100")
+                .font(GymupTypography.uiMedium)
+                .foregroundStyle(GymupColors.tertiaryText)
+        }
+    }
+
+    private var nextPlate: some View {
+        Text("다음 원판까지 \(nextPlateProgress)")
+            .font(GymupTypography.uiCaption)
+            .foregroundStyle(GymupColors.secondaryText)
+    }
 }

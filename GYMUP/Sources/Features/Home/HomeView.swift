@@ -30,6 +30,10 @@ struct HomeView: View {
     @State private var path: [HomeRoute] = []
     @State private var isNewItemPresented = false
     @State private var shouldOpenCustomization = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// 접근성 큰 글씨에서는 고정 높이와 가로 배치를 풀어 글자가 겹치거나 잘리지 않게 한다.
+    private var usesAccessibleLayout: Bool { dynamicTypeSize.isAccessibilitySize }
 
     @MainActor
     init(
@@ -61,7 +65,7 @@ struct HomeView: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 12) {
                     header
-                        .frame(height: 56)
+                        .frame(height: usesAccessibleLayout ? nil : 56)
                     avatarStatus
                     VStack(spacing: 16) {
                         growthCard
@@ -71,7 +75,8 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 0)
-                .padding(.bottom, 24)
+                // 큰 글씨에서는 탭바가 커지므로 마이 화면처럼 아래 여백을 늘려 마지막 카드가 가려지지 않게 한다.
+                .padding(.bottom, usesAccessibleLayout ? 120 : 24)
             }
             .background(GymupColors.canvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -107,7 +112,10 @@ extension HomeView {
     private var avatarStatus: some View {
         if avatarViewModel.isAvailable,
            avatarViewModel.isLoadingAvatar || avatarViewModel.avatarErrorMessage != nil {
-            HStack(spacing: GymupSpacing.small) {
+            let layout = usesAccessibleLayout
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: GymupSpacing.small))
+                : AnyLayout(HStackLayout(spacing: GymupSpacing.small))
+            layout {
                 if avatarViewModel.isLoadingAvatar {
                     ProgressView().controlSize(.small).tint(GymupColors.accent)
                     Text("아바타 정보를 불러오고 있어요.")
@@ -119,7 +127,9 @@ extension HomeView {
                         .font(GymupTypography.caption)
                         .foregroundStyle(GymupColors.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
+                    if !usesAccessibleLayout {
+                        Spacer(minLength: 4)
+                    }
                     Button("다시 시도") {
                         Task { await avatarViewModel.loadAvatar() }
                     }
@@ -133,35 +143,54 @@ extension HomeView {
         }
     }
 
+    @ViewBuilder
     private var header: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(viewModel.dateTitle)
-                    .font(GymupTypography.homeDate)
-                    .foregroundStyle(GymupColors.secondaryText)
-                Text("오늘도 한 단계 위로")
-                    .font(GymupTypography.homeTitle)
-                    .tracking(-0.43)
+        if usesAccessibleLayout {
+            VStack(alignment: .leading, spacing: 8) {
+                headerTitle
+                levelBadge
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+        } else {
+            HStack(alignment: .bottom) {
+                headerTitle
+                Spacer()
+                levelBadge
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var headerTitle: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(viewModel.dateTitle)
+                .font(GymupTypography.homeDate)
+                .foregroundStyle(GymupColors.secondaryText)
+            Text("오늘도 한 단계 위로")
+                .font(GymupTypography.homeTitle)
+                .tracking(-0.43)
+                .foregroundStyle(GymupColors.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var levelBadge: some View {
+        NavigationLink(value: HomeRoute.level) {
+            HStack(spacing: 6) {
+                Image("H1IconZap")
+                    .resizable()
+                    .frame(width: 14, height: 14)
+                Text((avatarViewModel.avatar?.level ?? levelViewModel.level).map { "LV.\($0)" } ?? "LV.—")
+                    .font(GymupTypography.number)
+                    .tracking(0.13)
                     .foregroundStyle(GymupColors.primaryText)
             }
-            Spacer()
-            NavigationLink(value: HomeRoute.level) {
-                HStack(spacing: 6) {
-                    Image("H1IconZap")
-                        .resizable()
-                        .frame(width: 14, height: 14)
-                    Text((avatarViewModel.avatar?.level ?? levelViewModel.level).map { "LV.\($0)" } ?? "LV.—")
-                        .font(GymupTypography.number)
-                        .tracking(0.13)
-                        .foregroundStyle(GymupColors.primaryText)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Color(red: 0.12, green: 0.12, blue: 0.14), in: Capsule())
-            }
-            .buttonStyle(.plain)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(red: 0.12, green: 0.12, blue: 0.14), in: Capsule())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
     }
 
     private var growthCard: some View {
@@ -176,7 +205,8 @@ extension HomeView {
     }
 
     private var statistics: some View {
-        HStack(spacing: 8) {
+        let layout = usesAccessibleLayout ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             NavigationLink(value: HomeRoute.weeklyGoal) {
                 statistic(
                     icon: "H1IconCalendar",
@@ -196,7 +226,7 @@ extension HomeView {
             }
         }
         .buttonStyle(.plain)
-        .frame(height: 91)
+        .frame(height: usesAccessibleLayout ? nil : 91)
     }
 
     private func statistic(icon: String, value: String, title: String) -> some View {
@@ -213,7 +243,7 @@ extension HomeView {
             Text(title)
                 .font(GymupTypography.uiCaption)
                 .foregroundStyle(GymupColors.secondaryText)
-                .lineLimit(1)
+                .lineLimit(usesAccessibleLayout ? nil : 1)
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -228,40 +258,10 @@ extension HomeView {
     }
 
     private var todayRoutine: some View {
-        Button(action: onOpenRoutines) {
-            GeometryReader { geometry in
-                ZStack(alignment: .topLeading) {
-                    Image("H1RoutinePhoto")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .clipped()
-                    LinearGradient(
-                        colors: [.clear, GymupColors.canvas.opacity(0.9)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("오늘의 루틴")
-                            .font(GymupTypography.uiCaption)
-                            .foregroundStyle(GymupColors.secondaryText)
-                        Text(routineStore?.routines.first(where: { !$0.isEmpty })?.name ?? "루틴 만들기")
-                            .font(GymupTypography.display)
-                            .foregroundStyle(GymupColors.primaryText)
-                    }
-                    .position(x: 83, y: 80)
-                    Text("시작")
-                        .font(GymupTypography.uiBold)
-                        .foregroundStyle(.white)
-                        .frame(width: 54, height: 34)
-                        .background(GymupColors.accent, in: Capsule())
-                        .position(x: geometry.size.width - 44, y: 93)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-            }
-            .frame(height: 132)
-        }
-        .buttonStyle(.plain)
+        HomeTodayRoutineCard(
+            routineName: routineStore?.routines.first(where: { !$0.isEmpty })?.name ?? "루틴 만들기",
+            onStart: onOpenRoutines
+        )
     }
 
     @ViewBuilder

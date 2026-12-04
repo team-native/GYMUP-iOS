@@ -7,20 +7,14 @@ struct HomeGrowthCard: View {
     var serverStage: String?
     let onOpenGrowth: () -> Void
     let onNewItem: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// 접근성 큰 글씨에서는 카드 높이를 내용에 맞추고 STAGE와 배너를 세로로 쌓는다.
+    private var usesAccessibleLayout: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack {
-                Text(stageTitle)
-                    .font(GymupTypography.label)
-                    .tracking(0.17)
-                    .foregroundStyle(GymupColors.brandText)
-                Spacer(minLength: 6)
-                if inventory.hasNewItem {
-                    Button(action: onNewItem) { newItemBanner }
-                        .buttonStyle(.plain)
-                }
-            }
+            stageRow
             Button(action: onOpenGrowth) {
                 VStack(spacing: 12) {
                     equipment
@@ -36,8 +30,40 @@ struct HomeGrowthCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 18)
-        .frame(height: 318)
+        .frame(height: usesAccessibleLayout ? nil : 318)
         .background(GymupColors.surface, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    @ViewBuilder
+    private var stageRow: some View {
+        if usesAccessibleLayout {
+            VStack(alignment: .leading, spacing: 8) {
+                stageLabel
+                newItemButton
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack {
+                stageLabel
+                Spacer(minLength: 6)
+                newItemButton
+            }
+        }
+    }
+
+    private var stageLabel: some View {
+        Text(stageTitle)
+            .font(GymupTypography.label)
+            .tracking(0.17)
+            .foregroundStyle(GymupColors.brandText)
+    }
+
+    @ViewBuilder
+    private var newItemButton: some View {
+        if inventory.hasNewItem {
+            Button(action: onNewItem) { newItemBanner }
+                .buttonStyle(.plain)
+        }
     }
 
     private var stageTitle: String {
@@ -53,7 +79,7 @@ struct HomeGrowthCard: View {
             Text(rewardNotice)
                 .font(GymupTypography.uiMedium)
                 .tracking(-0.09)
-                .lineLimit(1)
+                .lineLimit(usesAccessibleLayout ? nil : 1)
             Image("H1IconChevronRight")
                 .resizable()
                 .frame(width: 16, height: 16)
