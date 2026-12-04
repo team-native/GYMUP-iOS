@@ -95,7 +95,8 @@ final class RoutineSessionFlowUITests: XCTestCase {
 
         let restCountdown = app.staticTexts["workout.rest.countdown"]
         XCTAssertTrue(restCountdown.waitForExistence(timeout: 5))
-        XCTAssertTrue(restCountdown.label.contains("초"))
+        // 플랭크 휴식은 60초라 시작 순간에는 "1분", 1초 뒤부터는 "59초"로 읽힌다.
+        XCTAssertTrue(restCountdown.label.contains("초") || restCountdown.label.contains("분"))
         tapRestSkip(in: app)
 
         tapSetCompletion(2, expectsRest: true, in: app)
