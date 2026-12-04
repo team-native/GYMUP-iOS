@@ -34,9 +34,7 @@ extension WorkoutSessionView {
         }
         guard viewModel.refreshClock(at: date) else { return }
         isShowingRestFinishedAlert = settings.preferences.restTimerEnabled
-        if settings.preferences.hapticsEnabled {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-        }
+        GymupHaptics.play(.restFinished)
         await WorkoutRestActivityController.shared.end(sessionID: liveActivitySessionID)
     }
 
@@ -61,9 +59,7 @@ extension WorkoutSessionView {
     }
 
     private func completeSetSideEffects() {
-        if settings.preferences.hapticsEnabled {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        }
+        GymupHaptics.play(.setCompleted)
         syncRestActivity()
         refreshNextSetPreviewIfServerResting()
         if viewModel.currentExerciseIndex == viewModel.plan.exercises.count - 1,
@@ -231,6 +227,7 @@ extension WorkoutSessionView {
 
     func showWorkoutProcessing() {
         isConfirmingFinish = false
+        GymupHaptics.play(.workoutCompleted)
         isShowingWorkoutProcessing = true
         Task { @MainActor in
             do {
