@@ -43,23 +43,12 @@ struct MainTabView: View {
         apiServiceContainer: APIServiceContainer? = nil
     ) {
         self.restTimeService = restTimeService
-#if DEBUG
-        let apiServices = apiServiceContainer ?? DebugOnboardingNetworking.makeAPIServiceContainer()
+        let apiServices = apiServiceContainer ?? AppNetworking.makeAPIServiceContainer()
         self.apiServiceContainer = apiServices
         let levelService = apiServices?.level
         let weeklyStreakService = apiServices?.weeklyStreak
         let currentWeeklyGoalService = apiServices?.currentWeeklyGoal
-        let arguments = ProcessInfo.processInfo.arguments
-        activeGoalProgressService = arguments.contains("--uitest-ephemeral") || arguments.contains("--uitest-no-onboarding-service")
-            ? nil
-            : apiServices?.goalProgress
-#else
-        self.apiServiceContainer = apiServiceContainer
-        let levelService: UserLevelReading? = nil
-        let weeklyStreakService: WeeklyStreakReading? = nil
-        let currentWeeklyGoalService: CurrentWeeklyGoalReading? = nil
-        activeGoalProgressService = nil
-#endif
+        activeGoalProgressService = Self.isGoalProgressDisabledForUITest ? nil : apiServices?.goalProgress
         _levelViewModel = State(initialValue: LevelViewModel(service: levelService))
         _weeklyStreakViewModel = State(initialValue: WeeklyStreakViewModel(service: weeklyStreakService))
         _currentWeeklyGoalViewModel = State(initialValue: CurrentWeeklyGoalViewModel(service: currentWeeklyGoalService))
@@ -68,15 +57,9 @@ struct MainTabView: View {
         _routineStore = State(initialValue: routineStore)
         _selection = State(initialValue: storageState.selection)
         _historyStore = State(initialValue: storageState.historyStore)
-#if DEBUG
         let workoutReadService = apiServices?.workoutRead
         let workoutDetailService = apiServices?.workoutHistory
         let photosService = apiServices?.photos
-#else
-        let workoutReadService: WorkoutReadAPIService? = nil
-        let workoutDetailService: WorkoutDetailReading? = nil
-        let photosService: PhotosListing? = nil
-#endif
         self.workoutDetailService = workoutDetailService
         self.photosService = photosService
         _historyListViewModel = State(initialValue: HistoryListViewModel(
@@ -167,6 +150,15 @@ struct MainTabView: View {
         }
         .background(selection == .profile ? ProfileOverviewColors.canvas : GymupColors.canvas)
         .preferredColorScheme(.dark)
+    }
+
+    private static var isGoalProgressDisabledForUITest: Bool {
+#if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("--uitest-ephemeral") || arguments.contains("--uitest-no-onboarding-service")
+#else
+        return false
+#endif
     }
 
 #if DEBUG

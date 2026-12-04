@@ -185,6 +185,23 @@ struct ProfilePlaylistSection: View {
     }
 }
 
+struct ProfileAccountSection: View {
+    let onSignOut: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: GymupSpacing.small) {
+            ProfileSectionTitle("계정")
+            ProfileSettingRow(
+                icon: "rectangle.portrait.and.arrow.right",
+                title: "로그아웃",
+                subtitle: "이 기기에서 로그인 정보를 지워요",
+                action: onSignOut
+            )
+            .accessibilityIdentifier("profile.signOut")
+        }
+    }
+}
+
 private struct ProfileSettingRow: View {
     let icon: String
     let title: String

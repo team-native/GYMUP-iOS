@@ -4,6 +4,7 @@ import SwiftUI
 struct GYMUPApp: App {
     @State private var isShowingSplash = true
     @AppStorage("onboarding.completed") private var hasCompletedOnboarding = false
+    @State private var account: AccountSessionModel
     private let apiServiceContainer: APIServiceContainer?
     private let onboardingSubmissionService: OnboardingSubmissionServicing?
     private let restTimeService: ProfileRestTimeUpdating?
@@ -14,26 +15,16 @@ struct GYMUPApp: App {
             UserDefaults.standard.removeObject(forKey: "onboarding.completed")
         }
 
-#if DEBUG
-        let apiServiceContainer = DebugOnboardingNetworking.makeAPIServiceContainer()
+        let apiServiceContainer = AppNetworking.makeAPIServiceContainer()
         self.apiServiceContainer = apiServiceContainer
-        if arguments.contains("--uitest-no-onboarding-service") {
-            onboardingSubmissionService = nil
-        } else if arguments.contains("--uitest-ephemeral") {
-            onboardingSubmissionService = UITestOnboardingSubmissionService(
-                failsFirstRequest: arguments.contains("--uitest-onboarding-error")
-            )
-        } else {
-            onboardingSubmissionService = apiServiceContainer?.onboarding
-        }
-        restTimeService = arguments.contains("--uitest-ephemeral")
-            ? nil
-            : apiServiceContainer?.userSettings
-#else
-        apiServiceContainer = nil
-        onboardingSubmissionService = nil
-        restTimeService = nil
-#endif
+        onboardingSubmissionService = Self.makeOnboardingSubmissionService(
+            arguments: arguments,
+            apiServiceContainer: apiServiceContainer
+        )
+        restTimeService = Self.isEphemeralUITest(arguments) ? nil : apiServiceContainer?.userSettings
+        _account = State(initialValue: AccountSessionModel(
+            session: AppNetworking.requiresAccountSignIn ? AppNetworking.accountSession : nil
+        ))
     }
 
     var body: some Scene {
@@ -46,6 +37,9 @@ struct GYMUPApp: App {
                             guard !Task.isCancelled else { return }
                             isShowingSplash = false
                         }
+                } else if account.requiresSignIn {
+                    AccountAuthView(account: account)
+                        .transition(.opacity)
                 } else if !hasCompletedOnboarding {
                     OnboardingFlowView(
                         submissionService: onboardingSubmissionService
@@ -59,7 +53,32 @@ struct GYMUPApp: App {
                     )
                 }
             }
+            .animation(GymupMotion.standard, value: account.isSignedIn)
+            .environment(account)
             .preferredColorScheme(.dark)
         }
+    }
+
+    private static func isEphemeralUITest(_ arguments: [String]) -> Bool {
+#if DEBUG
+        arguments.contains("--uitest-ephemeral")
+#else
+        false
+#endif
+    }
+
+    private static func makeOnboardingSubmissionService(
+        arguments: [String],
+        apiServiceContainer: APIServiceContainer?
+    ) -> OnboardingSubmissionServicing? {
+#if DEBUG
+        if arguments.contains("--uitest-no-onboarding-service") {
+            return nil
+        }
+        if arguments.contains("--uitest-ephemeral") {
+            return UITestOnboardingSubmissionService(failsFirstRequest: arguments.contains("--uitest-onboarding-error"))
+        }
+#endif
+        return apiServiceContainer?.onboarding
     }
 }

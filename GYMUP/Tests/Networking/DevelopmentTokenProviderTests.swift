@@ -4,10 +4,10 @@ import XCTest
 
 final class DevelopmentTokenProviderTests: NetworkingTestCase {
     func testUITestOfflineEnvironmentDisablesServerServices() {
-        let offline = DebugOnboardingNetworking.makeAPIServiceContainer(
+        let offline = AppNetworking.makeAPIServiceContainer(
             processEnvironment: [DebugOnboardingNetworking.uiTestOfflineEnvironmentKey: "1"]
         )
-        let online = DebugOnboardingNetworking.makeAPIServiceContainer(processEnvironment: [:])
+        let online = AppNetworking.makeAPIServiceContainer(processEnvironment: [:])
 
         XCTAssertNil(offline)
         XCTAssertNotNil(online)

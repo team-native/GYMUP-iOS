@@ -7,11 +7,7 @@ struct WorkoutPlateCalculatorSheet: View {
 
     init(target: Double) {
         self.target = target
-#if DEBUG
-        let service: WorkoutPlateCalculating? = DebugOnboardingNetworking.makePlateCalculatorService()
-#else
-        let service: WorkoutPlateCalculating? = nil
-#endif
+        let service: WorkoutPlateCalculating? = AppNetworking.makePlateCalculatorService()
         _viewModel = State(initialValue: WorkoutPlateCalculatorViewModel(target: target, service: service))
     }
 
