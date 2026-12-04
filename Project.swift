@@ -14,7 +14,8 @@ let project = Project(
             deploymentTargets: .iOS("17.0"),
             infoPlist: .extendingDefault(
                 with: [
-                    // Release builds inject this build setting. An unset value remains invalid and disables API services.
+                    // Release reads this build setting (see the Release configuration below). Debug uses Config/Info-Debug.plist.
+                    // An empty value is invalid and disables API services.
                     "GYMUP_API_BASE_URL": "$(GYMUP_API_BASE_URL)",
                     "GYMUP_SPOTIFY_CLIENT_ID": "$(GYMUP_SPOTIFY_CLIENT_ID)",
                     "GYMUP_SPOTIFY_REDIRECT_URI": "com.teamnative.gymup.spotify://oauth/callback",
@@ -67,7 +68,11 @@ let project = Project(
                             "INFOPLIST_FILE": "$(SRCROOT)/Config/Info-Debug.plist",
                         ]
                     ),
-                    .release(name: "Release", settings: [:])
+                    .release(
+                        name: "Release",
+                        // Development server until the production host is decided (team-native/GYMUP-Backend#23).
+                        settings: ["GYMUP_API_BASE_URL": "https://gymup-dev.https.gsmsv.site"]
+                    )
                 ]
             )
         ),

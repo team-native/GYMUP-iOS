@@ -353,11 +353,7 @@ extension HistoryGrowthView {
     }
 
     private static func makeStatisticsService() -> ExerciseStatisticsReading? {
-#if DEBUG
-        DebugOnboardingNetworking.makeAPIServiceContainer()?.exerciseStatistics
-#else
-        nil
-#endif
+        AppNetworking.makeExerciseStatisticsService()
     }
 
     private var intervalForSelectedRange: String {

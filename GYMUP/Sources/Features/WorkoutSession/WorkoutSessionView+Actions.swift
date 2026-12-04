@@ -251,42 +251,22 @@ extension WorkoutSessionView {
     }
 
     static func makePreviousRecordService() -> ExerciseReadAPIService? {
-#if DEBUG
-        DebugOnboardingNetworking.makeExerciseReadService()
-#else
-        nil
-#endif
+        AppNetworking.makeExerciseReadService()
     }
 
     static func makeProgressService() -> WorkoutSessionProgressing? {
-#if DEBUG
-        DebugOnboardingNetworking.makeWorkoutSessionService()
-#else
-        nil
-#endif
+        AppNetworking.makeWorkoutSessionService()
     }
 
     static func makeWorkoutReadService() -> WorkoutNextSetReading? {
-#if DEBUG
-        DebugOnboardingNetworking.makeWorkoutReadService()
-#else
-        nil
-#endif
+        AppNetworking.makeWorkoutReadService()
     }
 
     static func makeCompletionService() -> WorkoutCompletionProcessing? {
-#if DEBUG
-        DebugOnboardingNetworking.makeWorkoutHistoryService()
-#else
-        nil
-#endif
+        AppNetworking.makeWorkoutHistoryService()
     }
 
     static func makeWorkoutRewardService() -> WorkoutRewardReading? {
-#if DEBUG
-        DebugOnboardingNetworking.makeWorkoutRewardService()
-#else
-        nil
-#endif
+        AppNetworking.makeWorkoutRewardService()
     }
 }

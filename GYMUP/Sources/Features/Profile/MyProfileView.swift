@@ -22,6 +22,8 @@ struct MyProfileView: View {
     @State private var presentedSheet: ProfileSheetDestination?
     @State private var restTimeSheetDetent: PresentationDetent = .height(426)
     @State private var isPlaylistPresented = false
+    @State private var isConfirmingSignOut = false
+    @Environment(AccountSessionModel.self) private var account: AccountSessionModel?
 
     @MainActor
     init(
@@ -109,13 +111,28 @@ struct MyProfileView: View {
                             onPhotoAccess: { perform(.photoAccess) }
                         )
                         ProfilePlaylistSection { perform(.playlist) }
+                        if account?.canSignOut == true {
+                            ProfileAccountSection { isConfirmingSignOut = true }
+                        }
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 120 : GymupSpacing.xxLarge)
+                    .padding(
+                        .bottom,
+                        MainTabView.tabBarHeight(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+                            + GymupSpacing.xxLarge
+                    )
                 }
             }
             .background(ProfileOverviewColors.canvas)
             .toolbar(.hidden, for: .navigationBar)
+            .confirmationDialog("로그아웃할까요?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+                Button("로그아웃", role: .destructive) {
+                    Task { await account?.signOut() }
+                }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text("이 기기에 저장된 운동 기록은 그대로 남아요.")
+            }
             .navigationDestination(isPresented: $isLevelPresented) {
                 LevelView(onNavigationStateChanged: { _ in }, viewModel: levelViewModel)
             }

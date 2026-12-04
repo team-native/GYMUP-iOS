@@ -199,8 +199,7 @@ private extension RoutineView {
         } else if WorkoutSessionPlan.make(from: routine) == nil {
             isUnsupportedWorkoutPresented = true
         } else {
-#if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--uitest-disable-routine-server") {
+            if Self.isRoutineServerDisabledForUITest {
                 startLocalWorkout(id)
             } else {
                 Task { @MainActor in
@@ -214,10 +213,15 @@ private extension RoutineView {
                     }
                 }
             }
-#else
-            startLocalWorkout(id)
-#endif
         }
+    }
+
+    static var isRoutineServerDisabledForUITest: Bool {
+#if DEBUG
+        ProcessInfo.processInfo.arguments.contains("--uitest-disable-routine-server")
+#else
+        false
+#endif
     }
 
     func startLocalWorkout(_ id: String) {

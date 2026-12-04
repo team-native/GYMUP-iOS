@@ -43,23 +43,12 @@ struct MainTabView: View {
         apiServiceContainer: APIServiceContainer? = nil
     ) {
         self.restTimeService = restTimeService
-#if DEBUG
-        let apiServices = apiServiceContainer ?? DebugOnboardingNetworking.makeAPIServiceContainer()
+        let apiServices = apiServiceContainer ?? AppNetworking.makeAPIServiceContainer()
         self.apiServiceContainer = apiServices
         let levelService = apiServices?.level
         let weeklyStreakService = apiServices?.weeklyStreak
         let currentWeeklyGoalService = apiServices?.currentWeeklyGoal
-        let arguments = ProcessInfo.processInfo.arguments
-        activeGoalProgressService = arguments.contains("--uitest-ephemeral") || arguments.contains("--uitest-no-onboarding-service")
-            ? nil
-            : apiServices?.goalProgress
-#else
-        self.apiServiceContainer = apiServiceContainer
-        let levelService: UserLevelReading? = nil
-        let weeklyStreakService: WeeklyStreakReading? = nil
-        let currentWeeklyGoalService: CurrentWeeklyGoalReading? = nil
-        activeGoalProgressService = nil
-#endif
+        activeGoalProgressService = Self.isGoalProgressDisabledForUITest ? nil : apiServices?.goalProgress
         _levelViewModel = State(initialValue: LevelViewModel(service: levelService))
         _weeklyStreakViewModel = State(initialValue: WeeklyStreakViewModel(service: weeklyStreakService))
         _currentWeeklyGoalViewModel = State(initialValue: CurrentWeeklyGoalViewModel(service: currentWeeklyGoalService))
@@ -68,15 +57,9 @@ struct MainTabView: View {
         _routineStore = State(initialValue: routineStore)
         _selection = State(initialValue: storageState.selection)
         _historyStore = State(initialValue: storageState.historyStore)
-#if DEBUG
         let workoutReadService = apiServices?.workoutRead
         let workoutDetailService = apiServices?.workoutHistory
         let photosService = apiServices?.photos
-#else
-        let workoutReadService: WorkoutReadAPIService? = nil
-        let workoutDetailService: WorkoutDetailReading? = nil
-        let photosService: PhotosListing? = nil
-#endif
         self.workoutDetailService = workoutDetailService
         self.photosService = photosService
         _historyListViewModel = State(initialValue: HistoryListViewModel(
@@ -169,6 +152,15 @@ struct MainTabView: View {
         .preferredColorScheme(.dark)
     }
 
+    private static var isGoalProgressDisabledForUITest: Bool {
+#if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("--uitest-ephemeral") || arguments.contains("--uitest-no-onboarding-service")
+#else
+        return false
+#endif
+    }
+
 #if DEBUG
     @MainActor
     private static func makeCompletionTestData() -> WorkoutCompletionData {
@@ -209,6 +201,12 @@ struct MainTabView: View {
     }
 #endif
 
+    /// 홈 인디케이터를 뺀 탭 바 높이. 탭 화면의 `NavigationStack` 안 스크롤에는 탭 바 inset이 전달되지 않아
+    /// 마지막 항목이 가려지지 않도록 각 화면이 이 값만큼 하단 여백을 더한다.
+    static func tabBarHeight(isAccessibilitySize: Bool) -> CGFloat {
+        isAccessibilitySize ? 76 : 58
+    }
+
     private var tabBar: some View {
         HStack(spacing: 0) {
             tab(.home, title: "홈", icon: selection == .home ? "H1IconHome" : "R1IconHomeInactive")
@@ -218,7 +216,7 @@ struct MainTabView: View {
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
-        .frame(height: dynamicTypeSize.isAccessibilitySize ? 76 : 58, alignment: .top)
+        .frame(height: Self.tabBarHeight(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize), alignment: .top)
         .background {
             (selection == .profile ? ProfileOverviewColors.canvas : GymupColors.canvas)
                 .overlay(alignment: .top) {

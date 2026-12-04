@@ -24,11 +24,7 @@ extension WorkoutPhotoFlowView {
     func uploadSavedWorkoutPhoto(_ image: UIImage) {
         guard let workoutId,
               let imageData = image.jpegData(compressionQuality: 0.92) else { return }
-#if DEBUG
-        let service = DebugOnboardingNetworking.makePhotosService()
-#else
-        let service: PhotosAPIService? = nil
-#endif
+        let service = AppNetworking.makePhotosService()
         guard let service else {
             selectionError = "사진은 보관함에 저장됐지만 서버 업로드를 사용할 수 없어요."
             return
@@ -72,11 +68,7 @@ extension WorkoutPhotoFlowView {
                 + "사진은 보관함에 저장되어 있고 서버 업로드는 종료됐어요."
             return
         }
-#if DEBUG
-        let service = DebugOnboardingNetworking.makePhotosService()
-#else
-        let service: PhotosAPIService? = nil
-#endif
+        let service = AppNetworking.makePhotosService()
         guard let service else {
             self.pendingWorkoutPhotoUpload = nil
             selectionError = "서버 업로드를 사용할 수 없어 재시도를 종료했어요."
