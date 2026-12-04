@@ -8,7 +8,8 @@ struct OnboardingGoalCreatedView: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("GOAL CREATED").font(GymupTypography.label).foregroundStyle(GymupColors.brandText)
-            Text("빈 바벨에서\n시작해요").font(GymupTypography.homeTitle).multilineTextAlignment(.center)
+            Text("빈 바벨에서\n시작해요").font(GymupTypography.homeTitle)
+                .lineSpacing(OnboardingProgress.titleLineSpacing).multilineTextAlignment(.center)
             Spacer(minLength: 20)
             Image("O7Equipment").resizable().scaledToFit().frame(maxWidth: 320).frame(height: 160).accessibilityHidden(true)
             Text("EMPTY BAR · 20 KG").font(GymupTypography.label).foregroundStyle(GymupColors.secondaryText)

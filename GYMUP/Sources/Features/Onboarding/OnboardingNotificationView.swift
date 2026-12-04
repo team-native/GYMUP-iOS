@@ -15,7 +15,7 @@ struct OnboardingNotificationView: View {
             Spacer().frame(height: 130)
             Image("O8Bell").resizable().frame(width: 28, height: 28).frame(width: 78, height: 78)
                 .background(GymupColors.accent.opacity(0.2), in: Circle()).accessibilityHidden(true)
-            Text("휴식이 끝나면\n바로 알려드릴게요").font(GymupTypography.homeTitle)
+            Text("휴식이 끝나면\n바로 알려드릴게요").font(GymupTypography.homeTitle).lineSpacing(OnboardingProgress.titleLineSpacing)
                 .multilineTextAlignment(.center).padding(.top, 20)
             Text("잠금화면에서도 남은 휴식 시간과\n다음 세트를 확인할 수 있어요.")
                 .font(GymupTypography.uiStrong).foregroundStyle(GymupColors.secondaryText)

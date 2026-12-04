@@ -16,7 +16,7 @@ struct OnboardingWelcomeView: View {
                     Text("TRAIN TO GROW").font(GymupTypography.label).padding(.horizontal, 12)
                         .padding(.vertical, 6).background(GymupColors.accent, in: Capsule())
                     Text("운동할수록\n기록이 무거워진다")
-                        .font(GymupTypography.homeTitle).padding(.top, 19)
+                        .font(GymupTypography.homeTitle).lineSpacing(OnboardingProgress.titleLineSpacing).padding(.top, 19)
                     Text("운동을 마칠 때마다 Growth가 쌓이고,\n빈 바벨에 원판이 하나씩 올라가요.")
                         .font(GymupTypography.uiStrong).foregroundStyle(GymupColors.secondaryText)
                         .padding(.top, 19)
