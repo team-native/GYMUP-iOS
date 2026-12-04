@@ -116,7 +116,11 @@ struct MyProfileView: View {
                         }
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 120 : GymupSpacing.xxLarge)
+                    .padding(
+                        .bottom,
+                        MainTabView.tabBarHeight(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+                            + GymupSpacing.xxLarge
+                    )
                 }
             }
             .background(ProfileOverviewColors.canvas)
