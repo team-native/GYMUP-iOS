@@ -39,14 +39,9 @@ extension AnyTransition {
             : .opacity.combined(with: .offset(y: 8))
     }
 
-    /// 온보딩처럼 앞뒤로 넘어가는 단계 전환.
-    static func gymupStep(forward: Bool) -> AnyTransition {
-        guard !GymupMotion.isReduceMotionEnabled else { return .opacity }
-        return .asymmetric(
-            insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
-            removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)
-        )
-    }
+    /// 온보딩처럼 같은 틀의 화면이 단계별로 바뀌는 전환.
+    /// 화면 전체를 옆으로 밀면 상단 뒤로 버튼·진행 바까지 밀려 흔들려 보이므로 겹쳐 바꾼다.
+    static var gymupStep: AnyTransition { .opacity }
 }
 
 /// 누르는 동안 살짝 줄어들고 흐려지는 공통 버튼 스타일.
@@ -67,6 +62,8 @@ private struct GymupPressableLabel: View {
     var body: some View {
         let isPressed = configuration.isPressed && isEnabled
         configuration.label
+            // .plain 스타일처럼 버튼 프레임 전체(글자 사이 빈 곳 포함)를 누를 수 있게 한다.
+            .contentShape(Rectangle())
             .scaleEffect(isPressed && !reduceMotion ? pressedScale : 1)
             .opacity(isPressed ? 0.82 : 1)
             .animation(GymupMotion.quick, value: isPressed)

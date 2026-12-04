@@ -4,7 +4,7 @@ struct OnboardingFlowView: View {
     let onFinish: () -> Void
     @State private var submissionViewModel: OnboardingSubmissionViewModel
     @State private var step = 2
-    @State private var isMovingForward = true
+    @State private var progressStart: Int?
     @State private var draft = OnboardingDraft()
     @State private var isSubmissionStarted = false
     @State private var hasFinished = false
@@ -29,7 +29,8 @@ struct OnboardingFlowView: View {
         ZStack {
             stepView
                 .id(step)
-                .transition(.gymupStep(forward: isMovingForward))
+                .transition(.gymupStep)
+                .environment(\.onboardingProgressStart, progressStart)
         }
         .preferredColorScheme(.dark)
     }
@@ -56,9 +57,9 @@ struct OnboardingFlowView: View {
         }
     }
 
-    /// 다음 단계는 오른쪽에서, 이전 단계는 왼쪽에서 들어오도록 방향을 정한 뒤 전환한다.
+    /// 화면을 옆으로 밀지 않고 겹쳐 바꾼다. 상단 진행 바는 직전 단계의 칸 수에서 이어서 차오른다.
     private func go(to nextStep: Int) {
-        isMovingForward = nextStep > step
+        progressStart = OnboardingProgress.filledSteps(forFlowStep: step)
         withAnimation(GymupMotion.standard) { step = nextStep }
     }
 

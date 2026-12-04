@@ -8,27 +8,50 @@ struct OnboardingStepLayout<Content: View>: View {
     var nextTitle = "다음"
     var disabled = false
     @ViewBuilder let content: Content
+    @Environment(\.onboardingProgressStart) private var progressStart
+    @State private var filledSteps: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onBack) {
                 Image("OBack").resizable().frame(width: 24, height: 24).frame(width: 44, height: 44)
             }.accessibilityLabel("뒤로")
-            HStack(spacing: 4) {
-                ForEach(0..<4) { index in
-                    Capsule().fill(index < step ? GymupColors.accent : GymupColors.overlay).frame(height: 3)
-                }
-            }.padding(.top, 4)
+            progressBar.padding(.top, 4)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("STEP \(step) / 4").font(GymupTypography.label).foregroundStyle(GymupColors.brandText)
-                    Text(title).font(GymupTypography.homeTitle).foregroundStyle(GymupColors.primaryText)
+                    Text(title).font(GymupTypography.homeTitle).lineSpacing(OnboardingProgress.titleLineSpacing)
+                        .foregroundStyle(GymupColors.primaryText)
                     content
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 20)
             }
             OnboardingActionButton(title: nextTitle, disabled: disabled, action: onNext)
                 .padding(.horizontal, 16).padding(.bottom, 16)
         }.padding(.horizontal, 20).background(GymupColors.canvas.ignoresSafeArea())
+    }
+
+    /// 직전 단계의 칸 수에서 시작해 현재 단계 칸까지 왼쪽에서 오른쪽으로 차오른다.
+    private var progressBar: some View {
+        let filled = filledSteps ?? Double(progressStart ?? step)
+        return HStack(spacing: 4) {
+            ForEach(0..<OnboardingProgress.totalSteps, id: \.self) { index in
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(GymupColors.overlay)
+                        Capsule().fill(GymupColors.accent)
+                            .frame(width: geometry.size.width
+                                * OnboardingProgress.fillFraction(forSegment: index, filled: filled))
+                    }
+                }
+                .frame(height: 3)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("온보딩 \(OnboardingProgress.totalSteps)단계 중 \(step)단계")
+        .onAppear {
+            filledSteps = Double(progressStart ?? step)
+            withAnimation(GymupMotion.progress.delay(0.12)) { filledSteps = Double(step) }
+        }
     }
 }
 
