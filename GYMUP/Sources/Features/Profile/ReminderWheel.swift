@@ -25,7 +25,7 @@ struct ReminderWheel<Value: Hashable>: View {
                             .frame(height: 24)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                     .accessibilityLabel("\(title) \(text(value))")
                     .accessibilityIdentifier("\(identifier).\(text(value))")
                 } else {

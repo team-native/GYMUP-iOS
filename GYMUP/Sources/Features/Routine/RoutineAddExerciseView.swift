@@ -65,7 +65,7 @@ struct RoutineAddExerciseView: View {
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("닫기")
         }
         .frame(height: 32)
@@ -145,7 +145,7 @@ struct RoutineAddExerciseView: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("\(option.exercise.name), \(option.descriptor)")
         .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
         .accessibilityIdentifier("routine.add-exercise.option.\(option.id)")

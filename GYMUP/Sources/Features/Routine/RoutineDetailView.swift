@@ -77,7 +77,7 @@ struct RoutineDetailView: View {
             .accessibilityLabel("루틴 더보기")
             .accessibilityIdentifier("routine.detail.more")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .padding(.horizontal, 8)
         .frame(height: 48)
     }
@@ -192,10 +192,10 @@ struct RoutineDetailView: View {
                     )
                     .padding(.horizontal, 8)
                     .padding(.bottom, geometry.safeAreaInsets.bottom)
-                    .transition(.move(edge: .bottom))
+                    .transition(.gymupBottomSheet)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .animation(.easeInOut(duration: 0.2), value: viewModel.isMoreActionsPresented)
+                .animation(GymupMotion.standard, value: viewModel.isMoreActionsPresented)
             }
             .ignoresSafeArea()
         }
@@ -220,7 +220,7 @@ struct RoutineDetailView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea()
             .transition(.opacity)
-            .animation(.easeInOut(duration: 0.16), value: viewModel.isDeleteConfirmationPresented)
+            .animation(GymupMotion.standard, value: viewModel.isDeleteConfirmationPresented)
         }
     }
 }

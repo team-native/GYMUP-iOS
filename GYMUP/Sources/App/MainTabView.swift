@@ -255,7 +255,7 @@ struct MainTabView: View {
             .padding(.top, 6)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selection == value ? .isSelected : [])
     }

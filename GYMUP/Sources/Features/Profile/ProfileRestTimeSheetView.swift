@@ -128,7 +128,7 @@ struct ProfileRestTimeSheetView: View {
             .background(ProfileOverviewColors.brandPrimary, in: Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .disabled(viewModel.isSaving)
         .accessibilityLabel("휴식 시간 저장")
         .accessibilityHint("선택한 휴식 시간을 저장합니다. 서버 저장이 실패하면 다시 시도할 수 있습니다")
@@ -172,7 +172,7 @@ struct ProfileRestTimeSheetView: View {
                         .frame(minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                     .disabled(viewModel.isSaving)
                     .accessibilityLabel("\(spokenLabel(for: retrySeconds)) 설정 다시 시도")
                     .accessibilityHint("서버에 같은 휴식 시간을 다시 저장합니다")
@@ -205,7 +205,7 @@ struct ProfileRestTimeSheetView: View {
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .disabled(viewModel.isSaving)
         .accessibilityLabel("휴식 시간 \(spokenLabel(for: value))")
         .accessibilityHint("선택하면 휠의 휴식 시간도 바뀝니다")

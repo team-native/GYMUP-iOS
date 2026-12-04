@@ -97,7 +97,7 @@ struct WorkoutPhotoFilterSelector: View {
                                     .fill(selection == filter ? WorkoutCompletionColors.red : WorkoutCompletionColors.surface)
                             }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                     .accessibilityAddTraits(selection == filter ? .isSelected : [])
                 }
             }
@@ -240,7 +240,7 @@ struct WorkoutPhotoStampStyleSelector: View {
                                 .fill(selection == style ? WorkoutCompletionColors.red : WorkoutCompletionColors.surface)
                         }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityLabel("\(style.rawValue) 운동 기록 스타일")
                 .accessibilityValue(selection == style ? "선택됨" : "선택 안 됨")
                 .accessibilityAddTraits(selection == style ? .isSelected : [])

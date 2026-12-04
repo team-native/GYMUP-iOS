@@ -49,7 +49,7 @@ struct RoutineCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("routine.card.\(routine.id)")
             Button(action: onStart) {
                 if isStarting {
@@ -67,7 +67,7 @@ struct RoutineCard: View {
                         .background(GymupColors.accent, in: Circle())
                 }
             }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .disabled(isStartDisabled)
                 .accessibilityLabel(isStarting ? "\(routine.title) 서버 저장 중" : "\(routine.title) 운동 시작")
                 .accessibilityIdentifier("routine.start.\(routine.id)")
@@ -101,7 +101,7 @@ struct EmptyRoutineCard: View {
             .frame(height: 70)
             .background(GymupColors.surface, in: RoundedRectangle(cornerRadius: 16))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .overlay(alignment: .trailing) {
             Button(action: onStart) {
                 Image("R1IconPlayDisabled")
@@ -110,7 +110,7 @@ struct EmptyRoutineCard: View {
                     .frame(width: 32.8, height: 32.8)
                     .background(GymupColors.elevatedSurface, in: Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("빈 루틴 시작 안내")
             .padding(.trailing, 16)
         }

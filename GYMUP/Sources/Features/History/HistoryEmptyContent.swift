@@ -28,7 +28,7 @@ struct HistoryEmptyContent: View {
                     .frame(minHeight: 44)
                     .background(GymupColors.accent, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("history.startRoutine")
             .accessibilityLabel("루틴 시작하기")
             .frame(minWidth: 44, minHeight: 44)

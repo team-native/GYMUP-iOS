@@ -148,7 +148,7 @@ struct WorkoutSessionRestTimerScreen: View {
                     .frame(height: 50)
                     .background(GymupColors.elevatedSurface, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(totalSeconds >= 600)
             .opacity(totalSeconds >= 600 ? 0.45 : 1)
             .accessibilityIdentifier("workout.rest.extend")
@@ -161,7 +161,7 @@ struct WorkoutSessionRestTimerScreen: View {
                     .frame(height: 50)
                     .overlay(Capsule().strokeBorder(GymupColors.strongBorder, lineWidth: 1.5))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.rest.skip")
         }
         .frame(height: 56)
@@ -208,7 +208,7 @@ struct WorkoutSessionRestTimerScreen: View {
             }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.plate.open")
         }
         .padding(16)

@@ -32,7 +32,7 @@ struct RoutineDeleteConfirmationDialog: View {
                         .frame(height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityIdentifier("routine.delete.cancel")
 
                 Rectangle()
@@ -47,7 +47,7 @@ struct RoutineDeleteConfirmationDialog: View {
                         .frame(height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityIdentifier("routine.delete.confirm")
             }
             .overlay(alignment: .top) {

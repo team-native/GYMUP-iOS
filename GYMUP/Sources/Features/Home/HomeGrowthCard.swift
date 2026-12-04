@@ -25,7 +25,7 @@ struct HomeGrowthCard: View {
                     )
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("home.growth")
         }
         .padding(.horizontal, 16)
@@ -62,7 +62,7 @@ struct HomeGrowthCard: View {
     private var newItemButton: some View {
         if inventory.hasNewItem {
             Button(action: onNewItem) { newItemBanner }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
         }
     }
 

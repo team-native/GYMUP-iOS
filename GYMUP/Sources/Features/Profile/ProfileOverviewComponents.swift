@@ -53,7 +53,7 @@ struct ProfileLevelCard: View {
             .background(ProfileOverviewColors.surface, in: RoundedRectangle(cornerRadius: GymupRadius.large))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHint("레벨 정보를 확인합니다")
     }
@@ -264,7 +264,7 @@ private struct ProfileSettingRow: View {
             .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("\(title), \(subtitle)\(value.map { ", \($0)" } ?? "")")
         .accessibilityHint("설정을 엽니다")
     }

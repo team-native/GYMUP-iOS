@@ -56,7 +56,7 @@ struct WorkoutPhotoPermissionGuideScreen: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .foregroundStyle(WorkoutCompletionColors.primaryText)
             .accessibilityLabel("닫기")
             .accessibilityHint("오운완 사진 안내를 닫습니다.")
@@ -85,7 +85,7 @@ struct WorkoutPhotoPermissionGuideScreen: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityHint("권한 안내를 닫습니다.")
             .accessibilityIdentifier("workout.photo.permission-guide.later")
         }

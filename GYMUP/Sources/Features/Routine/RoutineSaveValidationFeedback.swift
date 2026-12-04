@@ -59,7 +59,7 @@ struct RoutineEmptyExerciseErrorView: View {
                     .frame(height: 34)
                     .background(GymupColors.elevatedSurface, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("routine.editor.add-exercise.error")
         }
         .frame(maxWidth: .infinity)

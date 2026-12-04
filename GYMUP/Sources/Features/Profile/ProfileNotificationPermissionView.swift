@@ -94,7 +94,7 @@ struct ProfileNotificationPermissionView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("알림 권한 안내 닫기")
 
             Spacer(minLength: 0)
@@ -274,7 +274,7 @@ private struct ProfileNotificationPermissionActionPanel: View {
                 .background(GymupColors.accent, in: Capsule())
                 .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(isRequestingPermission || isDisabled)
             .opacity(isRequestingPermission || isDisabled ? 0.6 : 1)
             .accessibilityLabel(title)
@@ -285,7 +285,7 @@ private struct ProfileNotificationPermissionActionPanel: View {
                 .font(GymupTypography.caption)
                 .foregroundStyle(GymupColors.secondaryText)
                 .frame(minWidth: 44, minHeight: 44)
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
         }
         .padding(.horizontal, GymupSpacing.large)
         .padding(.top, GymupSpacing.small)

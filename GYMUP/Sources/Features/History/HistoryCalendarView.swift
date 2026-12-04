@@ -65,7 +65,7 @@ struct HistoryCalendarView: View {
                 }
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(GymupColors.primaryText)
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 8) {
                     ForEach(["일", "월", "화", "수", "목", "금", "토"], id: \.self) { weekday in
@@ -110,7 +110,7 @@ struct HistoryCalendarView: View {
             .background(isSelected ? GymupColors.accent : .clear, in: Circle())
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(calendarDayAccessibilityLabel(date, workoutCount: workouts.count))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("history.calendar.date.\(HistoryDateText.string(date, format: "yyyy-MM-dd"))")
@@ -157,7 +157,7 @@ struct HistoryCalendarView: View {
                     } label: {
                         HistoryWorkoutCalendarCard(record: record)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                     .accessibilityIdentifier("history.calendar.record.\(record.id.uuidString)")
                 }
             }

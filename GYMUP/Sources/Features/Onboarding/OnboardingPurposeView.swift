@@ -18,7 +18,7 @@ struct OnboardingPurposeView: View {
                             .padding(.horizontal, 11).padding(.vertical, 7)
                             .background(draft.purposes.contains(item) ? GymupColors.accent : .clear, in: Capsule())
                             .overlay(Capsule().stroke(draft.purposes.contains(item) ? .clear : GymupColors.strongBorder))
-                    }.buttonStyle(.plain).accessibilityAddTraits(draft.purposes.contains(item) ? .isSelected : [])
+                    }.buttonStyle(.gymupPressable).accessibilityAddTraits(draft.purposes.contains(item) ? .isSelected : [])
                 }
             }
         }

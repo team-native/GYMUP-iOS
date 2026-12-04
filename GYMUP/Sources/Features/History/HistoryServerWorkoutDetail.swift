@@ -194,7 +194,7 @@ struct HistoryServerWorkoutDetailScreen: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("뒤로")
         .accessibilityIdentifier("history.serverDetail.back")
     }

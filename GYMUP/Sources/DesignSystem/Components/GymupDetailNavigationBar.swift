@@ -37,7 +37,7 @@ struct GymupDetailNavigationBar: View {
                         .disabled(onAction == nil)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .padding(.horizontal, 8)
             }
     }

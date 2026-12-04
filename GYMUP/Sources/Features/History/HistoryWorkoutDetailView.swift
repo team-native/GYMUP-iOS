@@ -69,7 +69,7 @@ struct HistoryDetailView: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("뒤로")
         .accessibilityIdentifier("history.detail.back")
     }
@@ -144,7 +144,7 @@ struct HistoryDetailView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("오운완 사진 한 장, Progress Album에서 보기")
         .accessibilityIdentifier("history.openAlbum")
     }
@@ -155,7 +155,7 @@ struct HistoryDetailView: View {
             ForEach(displayedExercises) { HistoryExerciseCard(exercise: $0) }
             if record.exercises.count > 2 {
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
+                    withAnimation(GymupMotion.standard) {
                         isShowingAllExercises.toggle()
                     }
                 } label: {
@@ -168,7 +168,7 @@ struct HistoryDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
             }
         }
     }

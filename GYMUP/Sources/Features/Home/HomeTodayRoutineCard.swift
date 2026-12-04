@@ -15,7 +15,7 @@ struct HomeTodayRoutineCard: View {
                 standardLayout
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityIdentifier("home.todayRoutine")
     }
 

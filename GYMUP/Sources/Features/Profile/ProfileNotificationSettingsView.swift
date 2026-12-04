@@ -86,7 +86,7 @@ struct ProfileNotificationSettingsView: View {
             .background(GymupColors.surface, in: RoundedRectangle(cornerRadius: GymupRadius.large))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("일정, \(schedule.summary)")
         .accessibilityHint("운동 리마인더를 받을 요일과 시간을 선택합니다")
     }
@@ -129,7 +129,7 @@ struct ProfileNotificationSettingsView: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .frame(minHeight: 44, alignment: .leading)
             .accessibilityLabel("알림 권한 상태 확인")
             .accessibilityHint("iPhone의 시스템 알림 권한 상태를 확인합니다")

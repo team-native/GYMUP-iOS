@@ -184,7 +184,7 @@ struct WorkoutPeakUnlockView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityHint("완료한 목표 기록을 확인합니다.")
                 .accessibilityIdentifier("workout.completion.peak-unlock.goal-history")
             } else {

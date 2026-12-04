@@ -121,7 +121,7 @@ struct WorkoutExerciseCompleteScreen: View {
                     .frame(height: 50)
                     .background(GymupColors.accent, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.complete.next-exercise")
 
             Button(action: onFinish) {
@@ -131,7 +131,7 @@ struct WorkoutExerciseCompleteScreen: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 34)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.complete.finish")
         }
         .padding(.horizontal, 36)

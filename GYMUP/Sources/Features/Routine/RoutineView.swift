@@ -166,7 +166,7 @@ struct RoutineView: View {
             if isDuplicateToastVisible {
                 RoutineDuplicateToast()
                     .padding(.bottom, 34)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.gymupBottomSheet)
             }
         }
         .task(id: duplicateToastVersion) {
@@ -279,7 +279,7 @@ private extension RoutineView {
                     .frame(width: 32.8, height: 32.8)
                     .background(GymupColors.accent, in: Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("루틴 추가")
             .accessibilityIdentifier("routine.add")
         }

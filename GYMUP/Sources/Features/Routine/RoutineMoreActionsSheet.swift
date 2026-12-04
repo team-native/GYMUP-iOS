@@ -34,7 +34,7 @@ struct RoutineMoreActionsSheet: View {
                     .frame(height: 56)
                     .background(GymupColors.overlay, in: RoundedRectangle(cornerRadius: 14))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("routine.more.cancel")
         }
     }
@@ -63,7 +63,7 @@ struct RoutineMoreActionsSheet: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityIdentifier(identifier)
     }
 }

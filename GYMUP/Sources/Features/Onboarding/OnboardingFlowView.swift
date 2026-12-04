@@ -4,6 +4,7 @@ struct OnboardingFlowView: View {
     let onFinish: () -> Void
     @State private var submissionViewModel: OnboardingSubmissionViewModel
     @State private var step = 2
+    @State private var isMovingForward = true
     @State private var draft = OnboardingDraft()
     @State private var isSubmissionStarted = false
     @State private var hasFinished = false
@@ -25,26 +26,40 @@ struct OnboardingFlowView: View {
     }
 
     var body: some View {
-        Group {
-            switch step {
-            case 2: OnboardingWelcomeView { step = 3 }
-            case 3: OnboardingExperienceView(selection: $draft.experience, onBack: { step = 2 }, onNext: { step = 4 })
-            case 4: OnboardingPurposeView(draft: $draft, onBack: { step = 3 }, onNext: { step = 5 })
-            case 5: OnboardingFrequencyView(draft: $draft, onBack: { step = 4 }, onNext: { step = 6 })
-            case 6: OnboardingGoalView(goal: $draft.goal, weeks: $draft.weeks, frequency: draft.frequency,
-                                      onBack: { step = 5 }, onNext: { step = 7 })
-            case 7: OnboardingGoalCreatedView(frequency: draft.frequency, weeks: draft.weeks) { step = 8 }
-            default:
-                OnboardingNotificationView(
-                    isSubmitting: submissionViewModel.isSubmitting || isSubmissionStarted,
-                    errorMessage: submissionViewModel.errorMessage,
-                    canRetry: submissionViewModel.canRetry,
-                    onSubmit: submit,
-                    onRetry: submit,
-                    onContinueLocally: { finishLocally(goalStartedAt: submissionViewModel.submittedGoalStartedAt) }
-                )
-            }
-        }.preferredColorScheme(.dark)
+        ZStack {
+            stepView
+                .id(step)
+                .transition(.gymupStep(forward: isMovingForward))
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder
+    private var stepView: some View {
+        switch step {
+        case 2: OnboardingWelcomeView { go(to: 3) }
+        case 3: OnboardingExperienceView(selection: $draft.experience, onBack: { go(to: 2) }, onNext: { go(to: 4) })
+        case 4: OnboardingPurposeView(draft: $draft, onBack: { go(to: 3) }, onNext: { go(to: 5) })
+        case 5: OnboardingFrequencyView(draft: $draft, onBack: { go(to: 4) }, onNext: { go(to: 6) })
+        case 6: OnboardingGoalView(goal: $draft.goal, weeks: $draft.weeks, frequency: draft.frequency,
+                                  onBack: { go(to: 5) }, onNext: { go(to: 7) })
+        case 7: OnboardingGoalCreatedView(frequency: draft.frequency, weeks: draft.weeks) { go(to: 8) }
+        default:
+            OnboardingNotificationView(
+                isSubmitting: submissionViewModel.isSubmitting || isSubmissionStarted,
+                errorMessage: submissionViewModel.errorMessage,
+                canRetry: submissionViewModel.canRetry,
+                onSubmit: submit,
+                onRetry: submit,
+                onContinueLocally: { finishLocally(goalStartedAt: submissionViewModel.submittedGoalStartedAt) }
+            )
+        }
+    }
+
+    /// 다음 단계는 오른쪽에서, 이전 단계는 왼쪽에서 들어오도록 방향을 정한 뒤 전환한다.
+    private func go(to nextStep: Int) {
+        isMovingForward = nextStep > step
+        withAnimation(GymupMotion.standard) { step = nextStep }
     }
 
     private func submit() {

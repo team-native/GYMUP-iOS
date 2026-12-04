@@ -100,7 +100,7 @@ struct ProfilePlaylistView: View {
                         }
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityLabel("\(provider.displayName) 선택")
                 .accessibilityValue(selectedProvider == provider ? "선택됨" : "선택 안 됨")
                 .accessibilityAddTraits(selectedProvider == provider ? .isSelected : [])
@@ -235,7 +235,7 @@ struct ProfilePlaylistView: View {
                 .overlay { Capsule().strokeBorder(GymupColors.border, lineWidth: 1) }
                 .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(isDisabled)
             .accessibilityLabel("\(routine.title) 플레이리스트 \(reference == nil ? "연결" : "변경")")
             .accessibilityHint("선택한 음악 서비스의 플레이리스트를 연결합니다")

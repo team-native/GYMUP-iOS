@@ -125,7 +125,7 @@ private extension HistoryComparisonView {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(title)
         .accessibilityValue("\(record.routineName), \(HistoryDateText.string(record.date, format: "yyyy년 M월 d일"))")
         .accessibilityHint("비교할 운동 기록을 변경합니다")

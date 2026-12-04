@@ -86,7 +86,7 @@ struct WorkoutExitConfirmationDialog: View {
                     Rectangle().fill(GymupColors.strongBorder).frame(height: 1)
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityIdentifier(style == .finish ? "workout.exit-dialog.finish" : "workout.exit-dialog.continue")
     }
 

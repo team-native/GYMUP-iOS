@@ -15,7 +15,7 @@ struct HistoryNavigationBar: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("뒤로")
 
             Spacer(minLength: 0)
@@ -30,7 +30,7 @@ struct HistoryNavigationBar: View {
                     .font(GymupTypography.uiStrong)
                     .foregroundStyle(GymupColors.brandText)
                     .frame(minWidth: 44, minHeight: 44)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
             } else {
                 Color.clear.frame(width: 44, height: 44)
                     .accessibilityHidden(true)

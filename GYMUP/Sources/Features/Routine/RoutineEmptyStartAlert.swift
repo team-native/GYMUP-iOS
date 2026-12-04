@@ -43,7 +43,7 @@ struct RoutineEmptyStartAlert: View {
                         .frame(height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityIdentifier("routine.empty-start.close")
 
                 Rectangle()
@@ -58,7 +58,7 @@ struct RoutineEmptyStartAlert: View {
                         .frame(height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityIdentifier("routine.empty-start.add-exercise")
             }
             .overlay(alignment: .top) {

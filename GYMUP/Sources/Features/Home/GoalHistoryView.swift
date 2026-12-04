@@ -54,6 +54,7 @@ struct GoalHistoryView: View {
                         .fill(GymupColors.accent)
                         .frame(width: geometry.size.width * viewModel.progress)
                 }
+                .animation(GymupMotion.progress, value: viewModel.progress)
             }
             .frame(height: 4)
             Text("Growth \(viewModel.growth) / 100")

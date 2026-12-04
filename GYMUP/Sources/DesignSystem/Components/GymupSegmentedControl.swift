@@ -9,7 +9,7 @@ where Selection: CaseIterable & Hashable & RawRepresentable, Selection.RawValue 
         HStack(spacing: 0) {
             ForEach(Array(Selection.allCases), id: \.self) { option in
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { selection = option }
+                    withAnimation(GymupMotion.standard) { selection = option }
                 } label: {
                     Text(option.rawValue)
                         .font(selection == option ? GymupTypography.uiSemibold : GymupTypography.uiMedium)
@@ -25,7 +25,7 @@ where Selection: CaseIterable & Hashable & RawRepresentable, Selection.RawValue 
                             }
                         }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityAddTraits(selection == option ? .isSelected : [])
             }
         }

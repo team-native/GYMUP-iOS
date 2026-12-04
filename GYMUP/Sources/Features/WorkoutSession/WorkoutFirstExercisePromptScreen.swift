@@ -38,7 +38,7 @@ struct WorkoutFirstExercisePromptScreen: View {
                                 .frame(height: 50)
                                 .background(GymupColors.accent, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.gymupPressable)
                         .accessibilityIdentifier("workout.first-exercise.guide")
 
                         Button(action: onStartNow) {
@@ -49,7 +49,7 @@ struct WorkoutFirstExercisePromptScreen: View {
                                 .frame(height: 50)
                                 .background(GymupColors.elevatedSurface, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.gymupPressable)
                         .accessibilityIdentifier("workout.first-exercise.start")
                     }
                     .padding(.top, 7)
