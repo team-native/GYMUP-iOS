@@ -32,7 +32,7 @@ struct GymupButton: View {
                     }
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.45)
     }

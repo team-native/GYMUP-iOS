@@ -110,7 +110,7 @@ struct RoutineExerciseSettingsView: View {
                     .frame(width: 100, height: 50)
                     .background(GymupColors.elevatedSurface, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("routine.exercise-settings.delete")
             GymupButton(title: "적용", font: GymupTypography.sectionTitle, height: 50, cornerRadius: 25) {
                 onApply(viewModel.exercise)
@@ -185,7 +185,7 @@ private struct RoutineExerciseSettingStepper: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("\(self.title) \(title == "+" ? "증가" : "감소")")
     }
 }

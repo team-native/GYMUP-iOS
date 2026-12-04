@@ -56,7 +56,7 @@ struct WorkoutPhotoPermissionDeniedScreen: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .foregroundStyle(WorkoutCompletionColors.primaryText)
             .accessibilityLabel("닫기")
             .accessibilityHint("권한 안내를 닫습니다.")
@@ -81,7 +81,7 @@ struct WorkoutPhotoPermissionDeniedScreen: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityHint("권한 안내를 닫고 이전 화면으로 돌아갑니다.")
             .accessibilityIdentifier("workout.photo.permission-denied.dismiss")
         }

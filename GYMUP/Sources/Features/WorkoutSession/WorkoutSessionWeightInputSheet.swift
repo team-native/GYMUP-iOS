@@ -79,7 +79,7 @@ struct WorkoutSessionWeightInputSheet: View {
                         .padding(.vertical, 5)
                         .overlay(Capsule().strokeBorder(GymupColors.strongBorder, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityIdentifier("workout.weight-input.quick.\(adjustment)")
             }
         }
@@ -109,7 +109,7 @@ struct WorkoutSessionWeightInputSheet: View {
                 .frame(height: 50)
                 .background(GymupColors.accent, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .disabled(Double(inputValue) == nil || (Double(inputValue) ?? 1_000) > 999)
         .opacity(Double(inputValue) == nil || (Double(inputValue) ?? 1_000) > 999 ? 0.55 : 1)
         .accessibilityIdentifier("workout.weight-input.confirm")
@@ -137,7 +137,7 @@ struct WorkoutSessionWeightInputSheet: View {
             .frame(height: 48)
             .background(GymupColors.elevatedSurface, in: RoundedRectangle(cornerRadius: 12))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(key == "delete" ? "마지막 숫자 지우기" : key)
         .accessibilityIdentifier("workout.weight-input.key.\(key)")
     }

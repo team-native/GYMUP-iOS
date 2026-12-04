@@ -105,7 +105,7 @@ struct WorkoutSessionPreparationView: View {
                             )
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityLabel("운동 자세 안내, \(exercise.name), \(exercise.target)")
                 .accessibilityIdentifier("workout.guide.\(index + 1)")
             }

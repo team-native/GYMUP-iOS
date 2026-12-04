@@ -110,7 +110,7 @@ struct WorkoutPlateCalculatorSheet: View {
                             .frame(minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                     .accessibilityLabel("원판 계산 다시 시도")
                     .accessibilityHint("같은 목표 중량으로 서버에 다시 요청합니다")
                     .accessibilityIdentifier("workout.plate.retry")

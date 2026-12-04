@@ -48,7 +48,7 @@ struct WorkoutSessionRecordRetryBanner: View {
                 .frame(minWidth: 68, minHeight: 44)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(isLoading)
             .accessibilityLabel(retryAccessibilityLabel)
             .accessibilityIdentifier(retryAccessibilityIdentifier)
@@ -126,7 +126,7 @@ struct WorkoutSessionExerciseCard: View {
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(GymupColors.elevatedSurface, in: RoundedRectangle(cornerRadius: GymupRadius.medium))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.add-set")
         }
         .padding(GymupSpacing.large)
@@ -152,7 +152,7 @@ struct WorkoutSessionExerciseCard: View {
                     .foregroundStyle(GymupColors.accent)
                     .frame(minHeight: 44)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.exercise-guide")
 
             Text("\(exerciseIndex + 1) / \(totalExercises)")
@@ -243,7 +243,7 @@ struct WorkoutSessionExerciseCard: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(set.isCompleted ? "세트 \(setIndex + 1) 완료 취소" : "세트 \(setIndex + 1) 완료")
         .accessibilityIdentifier("workout.set.\(setIndex + 1).complete")
     }

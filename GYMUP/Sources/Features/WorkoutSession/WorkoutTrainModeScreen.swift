@@ -151,7 +151,7 @@ struct WorkoutTrainModeScreen: View {
                     .frame(width: 40, height: 40)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("운동 종료 확인")
             .accessibilityIdentifier("workout.quit")
 
@@ -177,7 +177,7 @@ struct WorkoutTrainModeScreen: View {
                     .frame(width: 40, height: 40)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("플레이리스트")
             .accessibilityIdentifier("workout.playlist")
         }
@@ -197,7 +197,7 @@ struct WorkoutTrainModeScreen: View {
                     .background(.black.opacity(0.25), in: Capsule())
                     .overlay(Capsule().strokeBorder(GymupColors.border, lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.exercise-guide")
         }
         .padding(.horizontal, 30)
@@ -250,7 +250,7 @@ struct WorkoutTrainModeScreen: View {
                 .frame(height: 50)
                 .background(GymupColors.accent, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .disabled(!canPerformPrimaryAction)
         .accessibilityIdentifier("workout.train.primary-action")
     }

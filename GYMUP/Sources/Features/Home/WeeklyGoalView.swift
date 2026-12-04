@@ -253,25 +253,27 @@ private struct WeeklyGoalRequestStatusView: View {
     let retryAccessibilityIdentifier: String
     let onRetry: () -> Void
 
-    @ViewBuilder
     var body: some View {
-        if isLoading {
-            ProgressView()
-                .tint(GymupColors.secondaryText)
+        Group {
+            if isLoading {
+                ProgressView()
+                    .tint(GymupColors.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(loadingAccessibilityLabel)
+            } else if let errorMessage {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(errorMessage)
+                        .font(GymupTypography.uiCaption)
+                        .foregroundStyle(GymupColors.secondaryText)
+                    Button("다시 시도", action: onRetry)
+                        .font(GymupTypography.uiStrong)
+                        .foregroundStyle(GymupColors.primaryText)
+                        .accessibilityIdentifier(retryAccessibilityIdentifier)
+                }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(loadingAccessibilityLabel)
-        } else if let errorMessage {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(errorMessage)
-                    .font(GymupTypography.uiCaption)
-                    .foregroundStyle(GymupColors.secondaryText)
-                Button("다시 시도", action: onRetry)
-                    .font(GymupTypography.uiStrong)
-                    .foregroundStyle(GymupColors.primaryText)
-                    .accessibilityIdentifier(retryAccessibilityIdentifier)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .animation(GymupMotion.standard, value: isLoading)
     }
 }
 

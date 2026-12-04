@@ -124,7 +124,7 @@ struct BarbellCustomizationView: View {
                         Button(action: onOpenNewItem) {
                             itemTile(item)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.gymupPressable)
                     } else {
                         itemTile(item)
                     }
@@ -134,7 +134,7 @@ struct BarbellCustomizationView: View {
                     } label: {
                         itemTile(item)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                 } else {
                     itemTile(item)
                 }

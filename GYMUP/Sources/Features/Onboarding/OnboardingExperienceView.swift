@@ -63,7 +63,7 @@ struct OnboardingExperienceView: View {
                                         in: RoundedRectangle(cornerRadius: 16))
                             .overlay(RoundedRectangle(cornerRadius: 16)
                                 .stroke(selection == index ? GymupColors.accent : .clear, lineWidth: 1.5))
-                    }.buttonStyle(.plain).accessibilityAddTraits(selection == index ? .isSelected : [])
+                    }.buttonStyle(.gymupPressable).accessibilityAddTraits(selection == index ? .isSelected : [])
                 }
             }.padding(.top, 12)
         }

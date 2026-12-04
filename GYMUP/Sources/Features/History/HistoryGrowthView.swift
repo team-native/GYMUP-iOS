@@ -64,7 +64,7 @@ extension HistoryGrowthView {
                     .frame(width: 40, height: 48)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("뒤로")
 
             Spacer(minLength: 0)
@@ -113,7 +113,7 @@ extension HistoryGrowthView {
                         .frame(minHeight: 28)
                         .background(isSelected ? GymupColors.overlay : .clear, in: RoundedRectangle(cornerRadius: 7))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityIdentifier("history.growth.metric.\(metric.id)")
                 .accessibilityLabel(metric.rawValue)
@@ -203,7 +203,7 @@ extension HistoryGrowthView {
                         .frame(minHeight: 28)
                         .background(isSelected ? GymupColors.overlay : .clear, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityIdentifier("history.growth.range.\(range.id)")
             }

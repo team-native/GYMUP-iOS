@@ -158,7 +158,7 @@ struct HistoryView: View {
                 } label: {
                     HistoryWorkoutRow(record: record, isServerSummary: record.serverWorkout != nil)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityIdentifier(record.detailAccessibilityIdentifier)
                 .id(record.id)
             }
@@ -176,7 +176,7 @@ struct HistoryView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityIdentifier("history.openGrowth")
     }
 
@@ -241,7 +241,7 @@ private extension HistoryView {
         hasManuallySelectedDate = true
         selectedDate = date
         guard let record = monthRecords.first(where: { Calendar.current.isDate($0.date, inSameDayAs: date) }) else { return }
-        withAnimation(.easeInOut(duration: 0.25)) {
+        withAnimation(GymupMotion.standard) {
             visibleWorkoutID = record.id
             proxy.scrollTo(record.id, anchor: .top)
         }
@@ -300,7 +300,7 @@ private extension HistoryView {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityLabel("월간 캘린더")
                 .accessibilityIdentifier("history.openCalendar")
             }

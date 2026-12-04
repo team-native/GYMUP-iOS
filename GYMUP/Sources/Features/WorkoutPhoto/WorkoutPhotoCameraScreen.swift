@@ -83,7 +83,7 @@ struct WorkoutPhotoCameraScreen: View {
                     .background(.black.opacity(0.35), in: Circle())
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(camera.isCapturing)
             .accessibilityLabel("카메라 닫기")
             .accessibilityHint("사진 촬영을 닫고 운동 흐름으로 돌아갑니다.")
@@ -111,7 +111,7 @@ struct WorkoutPhotoCameraScreen: View {
                     .background(.black.opacity(0.35), in: Circle())
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(!camera.canUseFlash || camera.isCapturing)
             .accessibilityLabel(camera.isFlashOn ? "플래시 끄기" : "플래시 켜기")
             .accessibilityHint(
@@ -143,7 +143,7 @@ struct WorkoutPhotoCameraScreen: View {
                             }
                             .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                     .accessibilityAddTraits(filter == option ? .isSelected : [])
                     .accessibilityIdentifier("workout.photo.camera.filter.\(option.id.rawValue.lowercased())")
                 }
@@ -186,7 +186,7 @@ struct WorkoutPhotoCameraScreen: View {
                 }
                 .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(camera.isCapturing || !camera.isRunning)
             .accessibilityLabel(camera.isCapturing ? "사진 촬영 중" : "사진 촬영")
             .accessibilityHint("현재 화면을 촬영하고 사진 보정 화면으로 이동합니다.")
@@ -202,7 +202,7 @@ struct WorkoutPhotoCameraScreen: View {
                     .background(.black.opacity(0.42), in: Circle())
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(camera.isCapturing || !camera.isRunning)
             .accessibilityLabel("전면과 후면 카메라 전환")
             .accessibilityIdentifier("workout.photo.camera.switch")

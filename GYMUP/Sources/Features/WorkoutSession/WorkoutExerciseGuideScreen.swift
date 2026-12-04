@@ -73,7 +73,7 @@ struct WorkoutExerciseGuideScreen: View {
                     .frame(width: 30, height: 30)
                     .background(GymupColors.elevatedSurface, in: Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .padding(.top, 58)
             .padding(.trailing, 22)
             .accessibilityLabel("가이드 닫기")
@@ -183,7 +183,7 @@ struct WorkoutExerciseGuideScreen: View {
                 .frame(height: 50)
                 .background(GymupColors.accent, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .padding(.horizontal, 36)
         .accessibilityIdentifier("workout.guide.confirm")
         .background(GymupColors.canvas)

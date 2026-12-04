@@ -39,7 +39,7 @@ struct WorkoutCompletionPrimaryButton: View {
                 .background(WorkoutCompletionColors.red, in: RoundedRectangle(cornerRadius: 14))
                 .contentShape(RoundedRectangle(cornerRadius: 14))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -58,7 +58,7 @@ struct WorkoutCompletionSecondaryButton: View {
                 .background(WorkoutCompletionColors.elevatedSurface, in: RoundedRectangle(cornerRadius: 14))
                 .contentShape(RoundedRectangle(cornerRadius: 14))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -132,6 +132,7 @@ struct WorkoutCompletionProgressBar: View {
                     .fill(tint)
                     .frame(width: geometry.size.width * progress)
             }
+            .animation(GymupMotion.progress, value: progress)
         }
         .frame(height: 7)
         .accessibilityHidden(true)

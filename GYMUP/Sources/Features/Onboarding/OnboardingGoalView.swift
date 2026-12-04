@@ -27,7 +27,7 @@ struct OnboardingGoalView: View {
                             Text(choices[index].0).font(GymupTypography.uiStrong).foregroundStyle(GymupColors.primaryText)
                             Text(choices[index].1).font(GymupTypography.label).foregroundStyle(GymupColors.secondaryText)
                         }.frame(maxWidth: .infinity, alignment: .leading)
-                    }.buttonStyle(.plain).accessibilityAddTraits(goal == index ? .isSelected : [])
+                    }.buttonStyle(.gymupPressable).accessibilityAddTraits(goal == index ? .isSelected : [])
                 }
             }
             Text("목표 기간").font(GymupTypography.uiStrong).foregroundStyle(GymupColors.primaryText).padding(.top, 4)

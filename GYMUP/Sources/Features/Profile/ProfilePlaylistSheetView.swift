@@ -48,7 +48,7 @@ struct ProfilePlaylistSheetView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("닫기")
         }
     }
@@ -73,7 +73,7 @@ struct ProfilePlaylistSheetView: View {
                         }
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityLabel("\(provider.displayName) 선택")
                 .accessibilityValue(viewModel.selectedProvider == provider ? "선택됨" : "선택 안 됨")
                 .accessibilityAddTraits(viewModel.selectedProvider == provider ? .isSelected : [])
@@ -103,7 +103,7 @@ struct ProfilePlaylistSheetView: View {
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(GymupColors.accent, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .disabled(viewModel.isLoading)
                 .accessibilityIdentifier("workout.music.spotify.connect")
             }
@@ -165,7 +165,7 @@ struct ProfilePlaylistSheetView: View {
                 Rectangle().fill(GymupColors.separator).frame(height: 1)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(item.name)
         .accessibilityValue(selected ? "선택됨" : "선택 안 됨")
     }
@@ -187,7 +187,7 @@ struct ProfilePlaylistSheetView: View {
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(GymupColors.accent, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .disabled(viewModel.isLoading || viewModel.needsSpotifyConnection || viewModel.items.isEmpty)
         .accessibilityIdentifier("workout.music.playback")
     }

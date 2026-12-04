@@ -33,7 +33,7 @@ struct WorkoutSessionValueAdjuster: View {
                 adjustmentButton(symbol: "minus", action: onDecrease)
                 if let onValueTap {
                     Button(action: onValueTap) { valueLabel }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.gymupPressable)
                         .accessibilityLabel("값 직접 입력, \(value)")
                         .accessibilityIdentifier("workout.value-adjuster.input")
                 } else {
@@ -64,7 +64,7 @@ struct WorkoutSessionValueAdjuster: View {
                 .background(GymupColors.elevatedSurface, in: Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(symbol == "plus" ? "증가" : "감소")
     }
 }

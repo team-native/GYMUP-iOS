@@ -96,35 +96,37 @@ extension GrowthView {
         }
     }
 
-    @ViewBuilder
     private var progressStatus: some View {
-        if progressViewModel.isAvailable && (progressViewModel.isLoading || progressViewModel.errorMessage != nil) {
-            HStack(spacing: 8) {
-                if progressViewModel.isLoading {
-                    ProgressView()
-                        .controlSize(.small)
-                        .tint(GymupColors.accent)
-                    Text(progressViewModel.response == nil ? "Growth를 불러오고 있어요." : "Growth 업데이트 중")
-                        .font(GymupTypography.uiCaption)
-                        .foregroundStyle(GymupColors.secondaryText)
-                }
-                if let errorMessage = progressViewModel.errorMessage {
-                    Text(errorMessage)
-                        .font(GymupTypography.uiCaption)
-                        .foregroundStyle(GymupColors.secondaryText)
-                        .lineLimit(2)
-                    Spacer(minLength: 4)
-                    Button("다시 시도") {
-                        Task { await progressViewModel.refresh() }
+        Group {
+            if progressViewModel.isAvailable && (progressViewModel.isLoading || progressViewModel.errorMessage != nil) {
+                HStack(spacing: 8) {
+                    if progressViewModel.isLoading {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(GymupColors.accent)
+                        Text(progressViewModel.response == nil ? "Growth를 불러오고 있어요." : "Growth 업데이트 중")
+                            .font(GymupTypography.uiCaption)
+                            .foregroundStyle(GymupColors.secondaryText)
                     }
-                    .font(GymupTypography.uiCaption)
-                    .foregroundStyle(GymupColors.accent)
-                    .disabled(progressViewModel.isLoading)
+                    if let errorMessage = progressViewModel.errorMessage {
+                        Text(errorMessage)
+                            .font(GymupTypography.uiCaption)
+                            .foregroundStyle(GymupColors.secondaryText)
+                            .lineLimit(2)
+                        Spacer(minLength: 4)
+                        Button("다시 시도") {
+                            Task { await progressViewModel.refresh() }
+                        }
+                        .font(GymupTypography.uiCaption)
+                        .foregroundStyle(GymupColors.accent)
+                        .disabled(progressViewModel.isLoading)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minHeight: 20)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: 20)
         }
+        .animation(GymupMotion.standard, value: progressViewModel.isLoading)
     }
 
     @ViewBuilder
@@ -165,7 +167,7 @@ extension GrowthView {
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(GymupColors.accent, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .disabled(progressViewModel.isCompletingGoal)
                 .accessibilityIdentifier("home.growth.goal.complete")
             }
@@ -188,7 +190,7 @@ extension GrowthView {
                     .frame(width: 40, height: 40)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             Spacer()
             Text("Growth")
                 .font(GymupTypography.growthNavigationTitle)
@@ -201,7 +203,7 @@ extension GrowthView {
                     .frame(width: 40, height: 40)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityLabel("성장 기록")
         }
         .padding(.horizontal, 20)
@@ -212,6 +214,8 @@ extension GrowthView {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text("\(viewModel.growth)")
                 .font(GymupTypography.growthScore)
+                .contentTransition(.numericText(value: Double(viewModel.growth)))
+                .animation(GymupMotion.progress, value: viewModel.growth)
                 .foregroundStyle(GymupColors.primaryText)
             Text("/100")
                 .font(GymupTypography.growthScoreUnit)
@@ -239,6 +243,7 @@ extension GrowthView {
                     .fill(GymupColors.accent)
                     .frame(width: geometry.size.width * viewModel.progress)
             }
+            .animation(GymupMotion.progress, value: viewModel.progress)
         }
         .frame(height: 6)
         .accessibilityLabel("성장 진행률 \(Int(viewModel.progress * 100))퍼센트")

@@ -113,7 +113,7 @@ struct HistoryAlbumView: View {
                     } label: {
                         HistoryAlbumTile(record: record)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.gymupPressable)
                     .accessibilityLabel(record.albumAccessibilityLabel)
                     .accessibilityHint("운동 사진과 상세 기록 열기")
                     .accessibilityIdentifier("history.album.\(record.id.uuidString)")
@@ -143,7 +143,7 @@ struct HistoryAlbumView: View {
                             } label: {
                                 HistoryServerPhotoTile(photo: photo)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.gymupPressable)
                             .accessibilityLabel(
                                 "\(HistoryDateText.string(photo.capturedAt, format: "M월 d일")), 서버 운동 사진"
                             )
@@ -186,7 +186,7 @@ struct HistoryAlbumView: View {
                         .frame(minHeight: 44)
                         .background(GymupColors.accent, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityLabel("루틴 시작하기")
                 .accessibilityIdentifier("history.album.startRoutine")
             } else if selectedExercise != nil {

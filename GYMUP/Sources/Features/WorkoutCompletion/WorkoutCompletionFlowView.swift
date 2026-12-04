@@ -89,7 +89,7 @@ struct WorkoutCompletionFlowView: View {
             return
         }
 
-        withAnimation(.easeInOut(duration: 0.24)) {
+        withAnimation(GymupMotion.standard) {
             step = nextStep
         }
     }

@@ -29,6 +29,7 @@ struct HomeGrowthSummaryView: View {
                         .fill(GymupColors.accent)
                         .frame(width: geometry.size.width * progress)
                 }
+                .animation(GymupMotion.progress, value: progress)
             }
             .frame(height: 6)
         }
@@ -42,6 +43,8 @@ struct HomeGrowthSummaryView: View {
                 .foregroundStyle(GymupColors.secondaryText)
             Text("\(growth)")
                 .font(GymupTypography.metric)
+                .contentTransition(.numericText(value: Double(growth)))
+                .animation(GymupMotion.progress, value: growth)
                 .tracking(0.13)
                 .foregroundStyle(GymupColors.primaryText)
             Text("/100")

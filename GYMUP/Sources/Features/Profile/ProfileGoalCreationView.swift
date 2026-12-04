@@ -69,7 +69,7 @@ struct ProfileGoalCreationView: View {
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(GymupColors.accent, in: RoundedRectangle(cornerRadius: GymupRadius.medium))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityHint("선택한 목표를 현재 목표로 설정합니다")
     }
 
@@ -112,7 +112,7 @@ struct ProfileGoalCreationView: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("\(type.rawValue), \(type.description)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -132,7 +132,7 @@ struct ProfileGoalCreationView: View {
                         .strokeBorder(isSelected ? GymupColors.accent : GymupColors.border, lineWidth: 1)
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("목표 기간 \(duration)주")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

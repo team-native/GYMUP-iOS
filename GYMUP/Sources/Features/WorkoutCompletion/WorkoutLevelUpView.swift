@@ -87,6 +87,7 @@ struct WorkoutLevelUpView: View {
                         .fill(WorkoutCompletionColors.red)
                         .frame(width: geometry.size.width * progress)
                 }
+                .animation(GymupMotion.progress, value: progress)
             }
             .frame(height: 2)
             .accessibilityHidden(true)
@@ -171,7 +172,7 @@ struct WorkoutLevelUpView: View {
                     )
                     .contentShape(RoundedRectangle(cornerRadius: 14))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.completion.level-up.continue")
 
             Button(action: onViewItems) {
@@ -181,7 +182,7 @@ struct WorkoutLevelUpView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .accessibilityIdentifier("workout.completion.level-up.items")
         }
         .padding(.horizontal, 24)

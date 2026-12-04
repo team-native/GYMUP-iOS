@@ -190,7 +190,7 @@ extension HomeView {
             .padding(.vertical, 8)
             .background(Color(red: 0.12, green: 0.12, blue: 0.14), in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
     }
 
     private var growthCard: some View {
@@ -225,7 +225,7 @@ extension HomeView {
                 )
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .frame(height: usesAccessibleLayout ? nil : 91)
     }
 

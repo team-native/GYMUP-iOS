@@ -58,7 +58,7 @@ extension WorkoutSessionView {
                     onQuit: { isConfirmingFinish = true },
                     onMusic: { isShowingPlaylist = true },
                     onToggleGuide: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        withAnimation(GymupMotion.standard) {
                             isShowingCurrentGuide.toggle()
                         }
                     },

@@ -18,7 +18,7 @@ struct GymupFilterChip: View {
                     Capsule().strokeBorder(isSelected ? .clear : GymupColors.strongBorder, lineWidth: 1)
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityValue(isSelected ? "선택됨" : "")
     }
 }

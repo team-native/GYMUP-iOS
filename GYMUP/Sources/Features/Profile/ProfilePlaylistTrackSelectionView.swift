@@ -88,7 +88,7 @@ struct ProfilePlaylistTrackSelectionView: View {
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(GymupColors.accent, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .disabled(viewModel.isLoading)
                 .accessibilityIdentifier("playlist.spotify.connect")
                 if let errorMessage = viewModel.errorMessage {
@@ -165,7 +165,7 @@ struct ProfilePlaylistTrackSelectionView: View {
                 Rectangle().fill(GymupColors.separator).frame(height: 1)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel(item.name)
         .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
         .accessibilityHint("탭하여 이 플레이리스트를 선택합니다")
@@ -193,7 +193,7 @@ struct ProfilePlaylistTrackSelectionView: View {
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(GymupColors.accent, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(selectedPlaylist == nil || isSaving)
             .opacity(selectedPlaylist == nil ? 0.48 : 1)
             .accessibilityIdentifier("playlist.save")

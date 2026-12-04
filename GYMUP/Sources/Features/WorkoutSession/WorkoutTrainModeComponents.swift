@@ -131,7 +131,7 @@ struct WorkoutSessionSetTable: View {
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.gymupPressable)
             .disabled(!isToggleEnabled)
             .accessibilityLabel(
                 set.isCompleted && isToggleEnabled

@@ -57,27 +57,29 @@ struct LevelView: View {
         .onDisappear { onNavigationStateChanged(false) }
     }
 
-    @ViewBuilder
     private var serverRequestStatus: some View {
-        if viewModel.isLoading {
-            ProgressView()
-                .tint(GymupColors.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel("레벨 정보를 불러오는 중")
-        } else if let errorMessage = viewModel.errorMessage {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(errorMessage)
-                    .font(GymupTypography.uiCaption)
-                    .foregroundStyle(GymupColors.secondaryText)
-                Button("다시 시도") {
-                    Task { await viewModel.retry() }
+        Group {
+            if viewModel.isLoading {
+                ProgressView()
+                    .tint(GymupColors.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("레벨 정보를 불러오는 중")
+            } else if let errorMessage = viewModel.errorMessage {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(errorMessage)
+                        .font(GymupTypography.uiCaption)
+                        .foregroundStyle(GymupColors.secondaryText)
+                    Button("다시 시도") {
+                        Task { await viewModel.retry() }
+                    }
+                    .font(GymupTypography.uiStrong)
+                    .foregroundStyle(GymupColors.primaryText)
+                    .accessibilityIdentifier("home.level.retry")
                 }
-                .font(GymupTypography.uiStrong)
-                .foregroundStyle(GymupColors.primaryText)
-                .accessibilityIdentifier("home.level.retry")
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .animation(GymupMotion.standard, value: viewModel.isLoading)
     }
 
     private var experienceSummary: some View {
@@ -103,6 +105,7 @@ struct LevelView: View {
                         .frame(width: geometry.size.width * progress)
                 }
             }
+            .animation(GymupMotion.progress, value: viewModel.progress)
         }
         .frame(height: 6)
         .accessibilityLabel(progressAccessibilityLabel)

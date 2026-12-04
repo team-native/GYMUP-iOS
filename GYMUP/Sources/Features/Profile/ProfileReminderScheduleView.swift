@@ -154,7 +154,7 @@ struct ProfileReminderScheduleView: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("\(title)요일")
         .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
         .accessibilityHint(

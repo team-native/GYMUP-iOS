@@ -36,7 +36,7 @@ struct HistoryWeekSelector: View {
                     .frame(height: 52)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.gymupPressable)
                 .accessibilityLabel(accessibilityLabel(for: date, hasWorkout: hasWorkout))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityIdentifier("history.date.\(HistoryDateText.string(date, format: "yyyy-MM-dd"))")

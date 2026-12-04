@@ -56,7 +56,7 @@ struct RoutineEditorView: View {
             if isValidationToastVisible {
                 RoutineValidationToast()
                     .padding(.bottom, 34)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.gymupBottomSheet)
             }
         }
         .task(id: toastVersion) {
@@ -108,7 +108,7 @@ private extension RoutineEditorView {
             .disabled(viewModel.isSaving)
             .accessibilityIdentifier("routine.editor.save")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .padding(.horizontal, 8)
         .frame(height: 48)
     }
@@ -220,7 +220,7 @@ private extension RoutineEditorView {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityLabel("\(exercise.name), \(exercise.summary), 길게 눌러 순서 변경")
         .accessibilityIdentifier("routine.editor.exercise.\(exercise.id)")
     }
@@ -239,7 +239,7 @@ private extension RoutineEditorView {
             .frame(height: 38)
             .overlay(Capsule().strokeBorder(GymupColors.border, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.gymupPressable)
         .accessibilityIdentifier("routine.editor.add-exercise")
     }
 
@@ -256,12 +256,12 @@ private extension RoutineEditorView {
                     }
                     .frame(height: geometry.size.height * 0.77)
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
-                    .transition(.move(edge: .bottom))
+                    .transition(.gymupBottomSheet)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .ignoresSafeArea()
-            .animation(.easeInOut(duration: 0.2), value: isAddExercisePresented)
+            .animation(GymupMotion.standard, value: isAddExercisePresented)
         }
     }
 
@@ -288,12 +288,12 @@ private extension RoutineEditorView {
                     )
                     .frame(height: geometry.size.height * 0.52)
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
-                    .transition(.move(edge: .bottom))
+                    .transition(.gymupBottomSheet)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .ignoresSafeArea()
-            .animation(.easeInOut(duration: 0.2), value: settingsExerciseID)
+            .animation(GymupMotion.standard, value: settingsExerciseID)
         }
     }
 }
@@ -309,7 +309,7 @@ private struct RoutineExerciseReorderDelegate: DropDelegate {
               let target = exercises.firstIndex(where: { $0.id == item.id }) else { return }
         let destination = source < target ? target - 1 : target
         guard destination != source else { return }
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(GymupMotion.standard) {
             let movingExercise = exercises.remove(at: source)
             exercises.insert(movingExercise, at: destination)
         }
