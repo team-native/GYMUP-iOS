@@ -77,6 +77,9 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
     var usesSampleHistory = true
     var previousRecord: WorkoutSessionPreviousRecord?
     var measure = RoutineExerciseMeasure.repetitions
+    /// 화면 문구·이미지·가이드 조회용 키. 서버에는 항상 `id`(루틴에 저장된 운동 ID)를 보낸다.
+    var catalogKey: String?
+    var lookupKey: String { catalogKey ?? id }
 
     var completedSetCount: Int { sets.filter(\.isCompleted).count }
     var isComplete: Bool { !sets.isEmpty && sets.allSatisfy(\.isCompleted) }
@@ -86,7 +89,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
     }
 
     var displayTitle: String {
-        switch id {
+        switch lookupKey {
         case "bench-press": "BENCH PRESS"
         case "incline-press": "INCLINE DUMBBELL PRESS"
         case "lat-pulldown": "LAT PULLDOWN"
@@ -108,11 +111,11 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
     }
 
     var guideDisplayTitle: String {
-        id == "incline-press" ? "INCLINE DB PRESS" : displayTitle
+        lookupKey == "incline-press" ? "INCLINE DB PRESS" : displayTitle
     }
 
     var guideMuscleGroups: [String] {
-        switch id {
+        switch lookupKey {
         case "incline-press": ["윗가슴", "전면 삼각근", "삼두"]
         case "bench-press": ["가슴", "전면 삼각근", "삼두"]
         case "lat-pulldown", "seated-row": ["등", "광배근", "이두"]
@@ -127,7 +130,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
     }
 
     var commonMistakes: [String] {
-        switch id {
+        switch lookupKey {
         case "incline-press": ["허리를 과하게 띄우기", "반동으로 튕겨 올리기"]
         case "bench-press": ["엉덩이를 벤치에서 들기", "바를 튕겨 올리기"]
         case "squat": ["무릎이 안쪽으로 모이기", "발뒤꿈치가 뜨기"]
@@ -137,7 +140,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
 
     var imageAssetName: String {
         if let imageAssetOverride { return imageAssetOverride }
-        return switch id {
+        return switch lookupKey {
         case "bench-press": "H1RoutinePhoto"
         case "incline-press", "dumbbell-curl", "hammer-curl": "ExerciseInclinePhoto"
         case "shoulder-press", "cable-fly", "face-pull": "ExerciseChalkPhoto"
@@ -148,7 +151,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
 
     func previousPerformanceTitle(for setIndex: Int?) -> String {
         if let previousRecord { return previousRecord.title }
-        guard usesSampleHistory, id == "bench-press" else { return "이전 기록 없음" }
+        guard usesSampleHistory, lookupKey == "bench-press" else { return "이전 기록 없음" }
         let repetitions = setIndex == sets.count - 1 ? 6 : 8
         return "이전 · 10월 8일 60kg × \(repetitions)"
     }
@@ -158,7 +161,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
             guard previousRecord.setIndex == setIndex + 1 else { return nil }
             return previousRecord.performanceText
         }
-        guard usesSampleHistory, id == "bench-press" else { return nil }
+        guard usesSampleHistory, lookupKey == "bench-press" else { return nil }
         return setIndex == 3 ? "60 × 6" : "60 × 8"
     }
 
@@ -166,7 +169,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
         previousRecord != nil || previousPerformance(for: 0) != nil
     }
 
-    var personalRecordKilograms: Double? { usesSampleHistory && id == "bench-press" ? 62.5 : nil }
+    var personalRecordKilograms: Double? { usesSampleHistory && lookupKey == "bench-press" ? 62.5 : nil }
 
     var personalRecordSet: WorkoutSessionSet? {
         guard let personalRecordKilograms else { return nil }
@@ -194,11 +197,12 @@ struct WorkoutSessionPlan: Identifiable, Equatable {
             let guidance = WorkoutSessionGuidanceLibrary.guidance(for: identifier)
             let target = RoutineExerciseOption.all.first { $0.id == item.id }?.muscleGroup ?? "운동"
             return WorkoutSessionExercise(
-                id: identifier, name: item.name, target: target, restDurationSeconds: item.restSeconds,
+                id: item.id, name: item.name, target: target, restDurationSeconds: item.restSeconds,
                 formSteps: guidance.steps, beginnerTip: guidance.beginnerTip,
                 sets: (0..<item.setCount).map { _ in
                     WorkoutSessionSet(weightKilograms: item.weight, repetitions: item.repetitions)
-                }, imageAssetOverride: item.imageAssetName, usesSampleHistory: false, measure: item.measure
+                }, imageAssetOverride: item.imageAssetName, usesSampleHistory: false, measure: item.measure,
+                catalogKey: identifier
             )
         }
         return WorkoutSessionPlan(id: routine.id, name: routine.name, title: routine.title,

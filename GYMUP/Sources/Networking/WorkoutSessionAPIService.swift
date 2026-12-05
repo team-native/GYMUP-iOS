@@ -157,6 +157,33 @@ protocol WorkoutStarting {
     func startWorkout(request: StartWorkoutRequest) async throws -> StartWorkoutResponse
 }
 
+/// 앱이 끝내지 못하고 남긴 진행 중 운동. 서버는 사용자당 하나만 허용하므로 새 운동 전에 정리한다.
+struct ActiveWorkoutResponse: Decodable, Equatable {
+    struct RoutineSnapshot: Decodable, Equatable {
+        let routineId: String?
+    }
+
+    struct RecordedSet: Decodable, Equatable {
+        let setId: String
+    }
+
+    let workoutId: String
+    let routineSnapshot: RoutineSnapshot
+    let currentExerciseIndex: Int
+    let sets: [RecordedSet]
+    let version: Int
+}
+
+struct ClosedWorkoutResponse: Decodable, Equatable {
+    let workoutId: String
+    let status: String
+}
+
+protocol ActiveWorkoutRecovering {
+    func activeWorkout() async throws -> ActiveWorkoutResponse
+    func closeWorkout(workoutId: String, request: CompleteWorkoutRequest) async throws -> ClosedWorkoutResponse
+}
+
 protocol WorkoutSessionResting {
     func startRest(workoutId: String, request: StartRestRequest) async throws -> StartRestResponse
 
@@ -264,6 +291,22 @@ struct WorkoutSessionAPIService {
             expectedStatusCode: 201
         )
         return try await client.send(endpoint, body: request, as: StartWorkoutResponse.self)
+    }
+}
+
+extension WorkoutSessionAPIService: ActiveWorkoutRecovering {
+    func activeWorkout() async throws -> ActiveWorkoutResponse {
+        let endpoint = APIEndpoint(method: .get, path: "/api/v1/workouts/active", expectedStatusCode: 200)
+        return try await client.send(endpoint, as: ActiveWorkoutResponse.self)
+    }
+
+    func closeWorkout(workoutId: String, request: CompleteWorkoutRequest) async throws -> ClosedWorkoutResponse {
+        let endpoint = APIEndpoint(
+            method: .post,
+            path: "/api/v1/workouts/\(workoutId)/complete",
+            expectedStatusCode: 200
+        )
+        return try await client.send(endpoint, body: request, as: ClosedWorkoutResponse.self)
     }
 }
 

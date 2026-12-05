@@ -77,6 +77,98 @@ final class RoutineViewModelTests: XCTestCase {
     }
 }
 
+extension RoutineViewModelTests {
+    @MainActor
+    func testLeftoverActiveWorkoutIsClosedBeforeStartingAgain() async {
+        let starter = RecoveringWorkoutStarterStub(active: ActiveWorkoutResponse(
+            workoutId: "stale-workout",
+            routineSnapshot: .init(routineId: "other-routine"),
+            currentExerciseIndex: 1,
+            sets: [.init(setId: "set-1")],
+            version: 5
+        ))
+        let viewModel = RoutineViewModel(
+            store: RoutineStore(),
+            routineCreator: RoutineCreatorStub(serverRoutineID: "server-routine-1"),
+            workoutStarter: starter
+        )
+
+        let result = await viewModel.startServerWorkout(for: "upper-a")
+
+        guard case .started(serverWorkoutID: "new-workout", _) = result else {
+            return XCTFail("남아 있던 운동을 정리한 뒤 새 운동을 시작해야 한다.")
+        }
+        let closed = await starter.closedRequests()
+        XCTAssertEqual(closed.map(\.workoutId), ["stale-workout"])
+        XCTAssertEqual(closed.first?.expectedVersion, 5)
+        let startCount = await starter.startCount()
+        XCTAssertEqual(startCount, 2)
+    }
+
+    @MainActor
+    func testUntouchedActiveWorkoutOfSameRoutineIsReused() async {
+        let starter = RecoveringWorkoutStarterStub(active: ActiveWorkoutResponse(
+            workoutId: "same-workout",
+            routineSnapshot: .init(routineId: "server-routine-1"),
+            currentExerciseIndex: 0,
+            sets: [],
+            version: 1
+        ))
+        let viewModel = RoutineViewModel(
+            store: RoutineStore(),
+            routineCreator: RoutineCreatorStub(serverRoutineID: "server-routine-1"),
+            workoutStarter: starter
+        )
+
+        let result = await viewModel.startServerWorkout(for: "upper-a")
+
+        guard case .started(serverWorkoutID: "same-workout", _) = result else {
+            return XCTFail("기록이 없는 같은 루틴의 운동은 그대로 이어 써야 한다.")
+        }
+        let closed = await starter.closedRequests()
+        XCTAssertTrue(closed.isEmpty)
+        XCTAssertEqual(viewModel.serverWorkoutVersion(for: "same-workout"), 1)
+    }
+}
+
+private actor RecoveringWorkoutStarterStub: WorkoutStarting, ActiveWorkoutRecovering {
+    private let active: ActiveWorkoutResponse
+    private var starts = 0
+    private var closes: [(workoutId: String, expectedVersion: Int)] = []
+
+    init(active: ActiveWorkoutResponse) {
+        self.active = active
+    }
+
+    func startWorkout(request: StartWorkoutRequest) async throws -> StartWorkoutResponse {
+        starts += 1
+        if closes.isEmpty {
+            throw APIClientError.server(
+                statusCode: 409,
+                detail: ServerErrorDetail(code: "ACTIVE_WORKOUT_EXISTS", message: "An active workout already exists")
+            )
+        }
+        return StartWorkoutResponse(
+            workoutId: "new-workout",
+            status: .inProgress,
+            routineSnapshot: .object(["routineId": .string(request.routineId)]),
+            currentExercise: .object(["exerciseId": .string("bench")]),
+            startedAt: request.startedAt,
+            version: 1
+        )
+    }
+
+    func activeWorkout() async throws -> ActiveWorkoutResponse { active }
+
+    func closeWorkout(workoutId: String, request: CompleteWorkoutRequest) async throws -> ClosedWorkoutResponse {
+        closes.append((workoutId, request.expectedVersion))
+        return ClosedWorkoutResponse(workoutId: workoutId, status: "COMPLETED")
+    }
+
+    func startCount() -> Int { starts }
+    func closedRequests() -> [(workoutId: String, expectedVersion: Int)] { closes }
+}
+
 private actor RoutineCreatorStub: RoutineCreating {
     private let serverRoutineID: String
     private var requests: [CreateRoutineRequest] = []
