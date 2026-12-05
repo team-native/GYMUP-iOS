@@ -12,9 +12,9 @@ struct WorkoutPhotoFlowView: View {
 
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @State private var step: WorkoutPhotoStep = .intro
+    @State var step: WorkoutPhotoStep = .intro
     @State private var selectedItem: PhotosPickerItem?
-    @State private var selectedImage: UIImage?
+    @State var selectedImage: UIImage?
     @State var editor = WorkoutPhotoEditorState()
     @State var stamp = WorkoutPhotoStampState()
     @State private var sharePayload: WorkoutPhotoSharePayload?
@@ -22,6 +22,7 @@ struct WorkoutPhotoFlowView: View {
     @State private var isRequestingCameraPermission = false
     @State private var isShowingPhotoSaveFailure = false
     @State private var shouldRetryPhotoSave = false
+    @State private var isSavingPhoto = false
     @State var selectionError: String?
     @State var pendingWorkoutPhotoUpload: PendingWorkoutPhotoUpload?
     @State var isUploadingWorkoutPhoto = false
@@ -46,7 +47,7 @@ struct WorkoutPhotoFlowView: View {
         .onChange(of: isShowingPhotoSaveFailure) { wasPresented, isPresented in
             guard wasPresented, !isPresented, shouldRetryPhotoSave else { return }
             shouldRetryPhotoSave = false
-            prepareSharePayload()
+            saveToPhotos()
         }
         .sheet(item: $sharePayload) { payload in
             WorkoutPhotoShareSheet(image: payload.image) { result in
@@ -56,23 +57,7 @@ struct WorkoutPhotoFlowView: View {
                 ) else { return }
 
                 sharePayload = nil
-                step = WorkoutPhotoShareFlow.stepAfterActivityCompletion(
-                    currentStep: step,
-                    result: result,
-                    hasSelectedImage: selectedImage != nil
-                )
-
-                if result == .photoSaveFailed, selectedImage != nil {
-                    isShowingPhotoSaveFailure = true
-                } else if result == .shareFailed {
-                    selectionError = "사진을 공유하지 못했어요. 다시 시도해 주세요."
-                } else if result == .photoSaveFailed || result == .savedToPhotos, selectedImage == nil {
-                    selectionError = "저장한 사진 미리보기를 찾지 못했어요. 다시 시도해 주세요."
-                }
-
-                if result == .savedToPhotos, let originalImage = selectedImage {
-                    uploadSavedWorkoutPhoto(originalImage)
-                }
+                handleActivityResult(result)
             }
         }
         .alert("사진 처리", isPresented: isShowingSelectionError) {
@@ -128,7 +113,8 @@ struct WorkoutPhotoFlowView: View {
                     adjustments: editor.adjustments,
                     stamp: $stamp,
                     onBack: { step = WorkoutPhotoEditorFlow.stepAfterStampBack },
-                    onSave: prepareSharePayload,
+                    // 저장은 공유 시트를 거치지 않고 앨범에 바로 넣는다. 시트에서 "이미지 저장"을 찾아야 했던 문제를 없앤다.
+                    onSave: saveToPhotos,
                     onShare: prepareSharePayload
                 )
                 .alert("사진을 저장하지 못했어요", isPresented: $isShowingPhotoSaveFailure) {
@@ -194,32 +180,39 @@ struct WorkoutPhotoFlowView: View {
         step = nextStep
     }
 
-    private func prepareSharePayload() {
-        guard sharePayload == nil else { return }
-
-        guard let selectedImage else {
-            selectionError = "사진을 먼저 선택해 주세요."
-            step = .intro
-            return
-        }
-
-        let posterModel = stamp.posterModel(editor: editor)
-        let poster = WorkoutPhotoPosterView(
-            image: selectedImage,
-            data: data,
-            model: posterModel
+    private func handleActivityResult(_ result: WorkoutPhotoActivityResult) {
+        step = WorkoutPhotoShareFlow.stepAfterActivityCompletion(
+            currentStep: step,
+            result: result,
+            hasSelectedImage: selectedImage != nil
         )
-        .frame(width: 393, height: 504)
 
-        let renderer = ImageRenderer(content: poster)
-        renderer.scale = 3
-
-        guard let renderedImage = renderer.uiImage else {
-            selectionError = "운동 사진을 준비하지 못했어요. 다시 시도해 주세요."
-            return
+        if result == .photoSaveFailed, selectedImage != nil {
+            isShowingPhotoSaveFailure = true
+        } else if result == .shareFailed {
+            selectionError = "사진을 공유하지 못했어요. 다시 시도해 주세요."
+        } else if result == .photoSaveFailed || result == .savedToPhotos, selectedImage == nil {
+            selectionError = "저장한 사진 미리보기를 찾지 못했어요. 다시 시도해 주세요."
         }
 
+        if result == .savedToPhotos, let originalImage = selectedImage {
+            uploadSavedWorkoutPhoto(originalImage)
+        }
+    }
+
+    private func prepareSharePayload() {
+        guard sharePayload == nil, let renderedImage = renderPoster() else { return }
         sharePayload = WorkoutPhotoSharePayload(image: renderedImage)
+    }
+
+    private func saveToPhotos() {
+        guard !isSavingPhoto, let renderedImage = renderPoster() else { return }
+        isSavingPhoto = true
+        Task { @MainActor in
+            defer { isSavingPhoto = false }
+            let didSave = await WorkoutPhotoLibrarySaver.save(renderedImage)
+            handleActivityResult(didSave ? .savedToPhotos : .photoSaveFailed)
+        }
     }
 
     private func loadImage(from item: PhotosPickerItem) {
