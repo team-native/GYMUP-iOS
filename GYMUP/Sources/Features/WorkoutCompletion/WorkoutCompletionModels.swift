@@ -20,6 +20,12 @@ struct WorkoutCompletionExperienceItem: Identifiable {
     var id: String { title }
 }
 
+/// 오운완 사진 시트를 띄울 때 넘기는 값. `.sheet(item:)`에 쓰려고 식별자를 붙인다.
+struct WorkoutPhotoPresentation: Identifiable {
+    let id = UUID()
+    let data: WorkoutCompletionData
+}
+
 struct WorkoutCompletionData {
     struct Metric: Identifiable {
         let title: String
