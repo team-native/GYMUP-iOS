@@ -142,6 +142,6 @@ struct WorkoutExerciseCompleteScreen: View {
 
 private extension WorkoutSessionExercise {
     var completionCardTitle: String {
-        id == "incline-press" ? "INCLINE DB PRESS" : displayTitle
+        lookupKey == "incline-press" ? "INCLINE DB PRESS" : displayTitle
     }
 }

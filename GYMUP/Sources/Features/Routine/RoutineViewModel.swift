@@ -173,18 +173,70 @@ final class RoutineViewModel {
         )
 
         do {
-            let response = try await workoutStarter.startWorkout(request: request)
-            guard !response.workoutId.isEmpty else {
-                return .workoutStartFailed(message: "서버에서 운동 ID를 확인하지 못했어요.")
+            return try await startWorkout(request, using: workoutStarter, startedAt: startedAt)
+        } catch let APIClientError.server(statusCode, detail)
+                    where statusCode == 409 && detail.code == "ACTIVE_WORKOUT_EXISTS" {
+            guard let recoverer = workoutStarter as? ActiveWorkoutRecovering else {
+                return .workoutStartFailed(message: detail.message)
             }
-            if let version = response.version, version > 0 {
-                startedWorkoutVersions[response.workoutId] = version
-            }
-            return .started(serverWorkoutID: response.workoutId, startedAt: startedAt)
+            return await recoverActiveWorkout(
+                with: recoverer,
+                retrying: request,
+                serverRoutineID: serverRoutineID,
+                using: workoutStarter,
+                startedAt: startedAt
+            )
         } catch let APIClientError.server(_, detail) {
             return .workoutStartFailed(message: detail.message)
         } catch {
             return .workoutStartFailed(message: "서버에 운동을 시작하지 못했어요.")
+        }
+    }
+
+    private func startWorkout(
+        _ request: StartWorkoutRequest,
+        using workoutStarter: WorkoutStarting,
+        startedAt: Date
+    ) async throws -> RoutineWorkoutStartResult {
+        let response = try await workoutStarter.startWorkout(request: request)
+        guard !response.workoutId.isEmpty else {
+            return .workoutStartFailed(message: "서버에서 운동 ID를 확인하지 못했어요.")
+        }
+        if let version = response.version, version > 0 {
+            startedWorkoutVersions[response.workoutId] = version
+        }
+        return .started(serverWorkoutID: response.workoutId, startedAt: startedAt)
+    }
+
+    /// 앱이 끝내지 못한 운동이 서버에 남아 있으면 새 운동을 시작할 수 없다.
+    /// 같은 루틴이고 아직 기록이 없으면 그대로 이어 쓰고, 아니면 남은 기록을 저장(완료)한 뒤 새로 시작한다.
+    private func recoverActiveWorkout(
+        with recoverer: ActiveWorkoutRecovering,
+        retrying request: StartWorkoutRequest,
+        serverRoutineID: String,
+        using workoutStarter: WorkoutStarting,
+        startedAt: Date
+    ) async -> RoutineWorkoutStartResult {
+        let failure = RoutineWorkoutStartResult.workoutStartFailed(
+            message: "이전에 끝내지 않은 운동이 있어 새 운동을 시작하지 못했어요. 잠시 후 다시 시도해 주세요."
+        )
+        do {
+            let active = try await recoverer.activeWorkout()
+            if active.routineSnapshot.routineId == serverRoutineID,
+               active.sets.isEmpty, active.currentExerciseIndex == 0 {
+                startedWorkoutVersions[active.workoutId] = active.version
+                return .started(serverWorkoutID: active.workoutId, startedAt: startedAt)
+            }
+            _ = try await recoverer.closeWorkout(
+                workoutId: active.workoutId,
+                request: CompleteWorkoutRequest(
+                    endedAt: Self.iso8601String(from: .now),
+                    expectedVersion: active.version
+                )
+            )
+            return try await startWorkout(request, using: workoutStarter, startedAt: startedAt)
+        } catch {
+            return failure
         }
     }
 
