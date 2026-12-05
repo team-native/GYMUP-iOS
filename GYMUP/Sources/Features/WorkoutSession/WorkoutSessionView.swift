@@ -10,8 +10,8 @@ struct WorkoutSessionView: View {
     @State var didSaveHistoryRecord = false
     let historyStore: HistoryStore
     @State var isConfirmingFinish = false
-    @State var isShowingWorkoutPhoto = false
-    @State var photoCompletionData: WorkoutCompletionData?
+    /// 오운완 사진 시트. 데이터가 있을 때만 띄워 빈 시트가 뜨지 않게 한다.
+    @State var workoutPhotoPresentation: WorkoutPhotoPresentation?
     @State var isShowingPlaylist = false
     @State var isShowingRestFinishedAlert = false
     @State var guideIndex = 0

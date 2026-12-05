@@ -47,11 +47,9 @@ extension WorkoutSessionView {
 
     private var workoutPresentation: some View {
         workoutBaseContent
-            .sheet(
-                isPresented: $isShowingWorkoutPhoto,
-                onDismiss: { photoCompletionData = nil },
-                content: { workoutPhotoSheetContent }
-            )
+            .sheet(item: $workoutPhotoPresentation) { presentation in
+                workoutPhotoSheetContent(presentation.data)
+            }
             .sheet(isPresented: $isShowingPlaylist, content: { playlistSheetContent })
             .sheet(
                 isPresented: $isShowingWeightInput,
@@ -77,8 +75,7 @@ extension WorkoutSessionView {
                 WorkoutCompletionFlowView(
                     data: data,
                     onWorkoutPhoto: {
-                        photoCompletionData = data
-                        isShowingWorkoutPhoto = true
+                        workoutPhotoPresentation = WorkoutPhotoPresentation(data: data)
                     },
                     onFinish: finishWorkout,
                     showsPhotoAction: data.progressShotAvailable ?? true,
@@ -109,16 +106,13 @@ extension WorkoutSessionView {
         }
     }
 
-    @ViewBuilder
-    private var workoutPhotoSheetContent: some View {
-        if let photoCompletionData {
-            WorkoutPhotoFlowView(
-                data: photoCompletionData,
-                onClose: { isShowingWorkoutPhoto = false },
-                workoutId: viewModel.serverWorkoutID
-            )
-            .presentationDragIndicator(.visible)
-        }
+    private func workoutPhotoSheetContent(_ data: WorkoutCompletionData) -> some View {
+        WorkoutPhotoFlowView(
+            data: data,
+            onClose: { workoutPhotoPresentation = nil },
+            workoutId: viewModel.serverWorkoutID
+        )
+        .presentationDragIndicator(.visible)
     }
 
     private var playlistSheetContent: some View {
