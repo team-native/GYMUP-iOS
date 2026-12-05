@@ -8,6 +8,22 @@ struct RoutinePlaylistReference: Codable, Equatable, Hashable {
     let externalUrl: String
 }
 
+extension RoutinePlaylistReference {
+    /// 서버 응답을 앱 모델로 바꾼다. 모르는 서비스이거나 값이 비어 있으면 nil.
+    init?(response: RoutinePlaylistResponse) {
+        guard let provider = PlaylistProvider(rawValue: response.provider),
+              !response.playlistId.isEmpty,
+              !response.playlistName.isEmpty,
+              URL(string: response.externalUrl)?.scheme == "https" else { return nil }
+        self.init(
+            provider: provider,
+            playlistId: response.playlistId,
+            playlistName: response.playlistName,
+            externalUrl: response.externalUrl
+        )
+    }
+}
+
 struct RoutinePlan: Identifiable, Hashable, Codable {
     let id: String
     var name: String
@@ -27,6 +43,13 @@ struct RoutinePlan: Identifiable, Hashable, Codable {
     var displayedSetCount: Int { summarySetCount ?? totalPlannedSets }
 
     var isEmpty: Bool { exerciseCount == 0 }
+
+    /// 이 루틴에 연결된 플레이리스트. 서버가 루틴당 하나만 두므로 하나만 돌려준다.
+    /// 예전 데이터에 서비스별로 여러 개가 남아 있으면 `PlaylistProvider.allCases` 순서로 고른다.
+    var linkedPlaylist: RoutinePlaylistReference? {
+        guard let playlistReferences else { return nil }
+        return PlaylistProvider.allCases.lazy.compactMap { playlistReferences[$0.rawValue] }.first
+    }
     var summary: String { "\(title) · \(exerciseCount)종목 · 약 \(durationMinutes)분 · \(lastPerformed)" }
 
     static let samples: [RoutinePlan] = {
@@ -88,13 +111,26 @@ final class RoutineStore {
         return true
     }
 
+    /// 연결한 플레이리스트를 저장한다. 서버처럼 루틴당 하나만 두므로 다른 서비스의 연결은 지운다.
+    /// `nil`이면 연결을 해제한다.
     @discardableResult
-    func storePlaylistReference(_ reference: RoutinePlaylistReference, for localRoutineID: String) -> Bool {
+    func storePlaylistReference(_ reference: RoutinePlaylistReference?, for localRoutineID: String) -> Bool {
         guard let index = routines.firstIndex(where: { $0.id == localRoutineID }) else { return false }
-        var references = routines[index].playlistReferences ?? [:]
-        references[reference.provider.rawValue] = reference
-        routines[index].playlistReferences = references
+        routines[index].playlistReferences = reference.map { [$0.provider.rawValue: $0] }
         return true
+    }
+
+    /// 서버에 저장된 연결 정보로 로컬 값을 맞춘다. 서버에 루틴이 없거나 요청이 실패하면 로컬 값을 그대로 둔다.
+    func refreshPlaylist(for localRoutineID: String, using reader: RoutinePlaylistReading) async {
+        guard let serverRoutineID = routine(id: localRoutineID)?.serverRoutineId, !serverRoutineID.isEmpty,
+              let response = try? await reader.playlist(routineId: serverRoutineID),
+              response.routineId == serverRoutineID else { return }
+        guard let playlist = response.playlist else {
+            storePlaylistReference(nil, for: localRoutineID)
+            return
+        }
+        guard let reference = RoutinePlaylistReference(response: playlist) else { return }
+        storePlaylistReference(reference, for: localRoutineID)
     }
 
     func playlistReference(for localRoutineID: String, provider: PlaylistProvider) -> RoutinePlaylistReference? {

@@ -8,12 +8,21 @@ final class RoutineDetailViewModel {
     var isMoreActionsPresented = false
     var isDeleteConfirmationPresented = false
 
-    init(store: RoutineStore, routineID: String) {
+    private let playlistReader: RoutinePlaylistReading?
+
+    init(store: RoutineStore, routineID: String, playlistReader: RoutinePlaylistReading? = nil) {
         self.store = store
         self.routineID = routineID
+        self.playlistReader = playlistReader
     }
 
     var routine: RoutinePlan? { store.routine(id: routineID) }
+
+    /// 서버에 저장된 플레이리스트 연결로 로컬 값을 맞춘다.
+    func refreshPlaylist() async {
+        guard let playlistReader else { return }
+        await store.refreshPlaylist(for: routineID, using: playlistReader)
+    }
 
     func presentMoreActions() {
         isMoreActionsPresented = true

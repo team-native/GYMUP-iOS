@@ -122,7 +122,7 @@ extension WorkoutSessionView {
     }
 
     private var playlistSheetContent: some View {
-        ProfilePlaylistSheetView()
+        ProfilePlaylistSheetView(linkedPlaylist: viewModel.plan.linkedPlaylist)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
     }

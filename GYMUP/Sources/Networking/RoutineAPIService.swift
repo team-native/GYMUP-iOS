@@ -105,6 +105,17 @@ struct UpdateRoutinePlaylistResponse: Codable, Equatable {
     let updatedAt: String
 }
 
+/// `GET /routines/{id}/playlist`. 연결된 플레이리스트가 없으면 `playlist`가 null이다.
+struct RoutinePlaylistLookupResponse: Codable, Equatable {
+    let routineId: String
+    let playlist: RoutinePlaylistResponse?
+    let updatedAt: String
+}
+
+protocol RoutinePlaylistReading {
+    func playlist(routineId: String) async throws -> RoutinePlaylistLookupResponse
+}
+
 struct RoutineAPIService {
     private let client: APIClient
 
@@ -156,6 +167,15 @@ struct RoutineAPIService {
         )
         return try await client.send(endpoint, body: request, as: UpdateRoutinePlaylistResponse.self)
     }
+
+    func playlist(routineId: String) async throws -> RoutinePlaylistLookupResponse {
+        let endpoint = APIEndpoint(
+            method: .get,
+            path: "/api/v1/routines/\(routineId)/playlist",
+            expectedStatusCode: 200
+        )
+        return try await client.send(endpoint)
+    }
 }
 
-extension RoutineAPIService: RoutineCreating, RoutineExerciseEditing {}
+extension RoutineAPIService: RoutineCreating, RoutineExerciseEditing, RoutinePlaylistReading {}
