@@ -48,6 +48,8 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>운동 기록 사진을 촬영하기 위해 카메라 접근 권한이 필요합니다.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>운동 기록 사진을 앨범에 저장하기 위해 사진 추가 권한이 필요합니다.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>운동 중 선택한 Apple Music 플레이리스트를 재생하기 위해 음악 접근 권한이 필요합니다.</string>
 	<key>NSSupportsLiveActivities</key>
