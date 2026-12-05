@@ -19,6 +19,7 @@ struct ProfilePlaylistView: View {
         self.routineService = routineService
         self.focusedRoutineID = focusedRoutineID
         let linkedProvider = focusedRoutineID.flatMap { store.routine(id: $0)?.linkedPlaylist?.provider }
+            ?? store.routines.lazy.compactMap(\.linkedPlaylist).first?.provider
         _selectedProvider = State(initialValue: linkedProvider ?? .appleMusic)
     }
 
@@ -51,9 +52,10 @@ struct ProfilePlaylistView: View {
                         VStack(spacing: 0) {
                             ForEach(routines) { routine in
                                 let reference = store.playlistReference(for: routine.id, provider: selectedProvider)
+                                // 탭과 다른 서비스로 연결돼 있어도 "연결 안 됨"으로 보이지 않게, 실제 연결을 보여 준다.
                                 RoutinePlaylistRow(
                                     routine: routine,
-                                    reference: reference,
+                                    reference: routine.linkedPlaylist,
                                     isPreparing: routineViewModel.preparingServerRoutineID == routine.id,
                                     isDisabled: routineViewModel.isPreparingServerRoutineID
                                 ) {
@@ -229,7 +231,7 @@ struct ProfilePlaylistView: View {
                     .font(ProfileTypography.rowTitle)
                     .foregroundStyle(GymupColors.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(reference?.playlistName ?? "연결 안 됨")
+                Text(reference.map { "\($0.provider.displayName) · \($0.playlistName)" } ?? "연결 안 됨")
                     .font(ProfileTypography.caption)
                     .foregroundStyle(GymupColors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

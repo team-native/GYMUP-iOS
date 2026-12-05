@@ -55,6 +55,8 @@ struct GYMUPApp: App {
             }
             .animation(GymupMotion.standard, value: account.isSignedIn)
             .environment(account)
+            // Spotify를 깨워 재생을 시작한 뒤 돌아오는 URL로 원격 제어 연결을 이어받는다.
+            .onOpenURL { url in SpotifyRemotePlayer.shared.handle(url) }
             .preferredColorScheme(.dark)
         }
     }

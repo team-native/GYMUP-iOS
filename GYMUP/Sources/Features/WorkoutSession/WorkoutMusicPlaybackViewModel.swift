@@ -9,7 +9,7 @@ final class WorkoutMusicPlaybackViewModel {
     private let catalog = PlaylistCatalogViewModel()
     private let spotify = SpotifyPlaylistProvider()
     private let appleMusic = AppleMusicPlaybackService()
-    private let spotifyRemote = SpotifyAppRemotePlayback()
+    private let spotifyRemote = SpotifyRemotePlayer.shared
 
     private(set) var items: [PlaylistCatalogItem] = []
     private(set) var isLoading = false
@@ -92,7 +92,18 @@ final class WorkoutMusicPlaybackViewModel {
             errorMessage = "먼저 재생할 플레이리스트를 선택해 주세요."
             return
         }
+        await startPlayback(playlistID: selectedPlaylistID)
+    }
 
+    /// 목록에서 플레이리스트를 누르면 고르면서 바로 재생한다. 이미 재생 중인 항목이면 그대로 둔다.
+    func select(_ playlistID: String) async {
+        if isPlaying, selectedPlaylistID == playlistID { return }
+        selectedPlaylistID = playlistID
+        await startPlayback(playlistID: playlistID)
+    }
+
+    private func startPlayback(playlistID selectedPlaylistID: String) async {
+        guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
@@ -147,43 +158,42 @@ private struct AppleMusicPlaybackService {
     }
 }
 
+/// Spotify 앱을 원격으로 제어해 재생한다. 앱 전체에서 연결 하나를 같이 쓴다.
+///
+/// Spotify 앱이 켜져 있으면 바로 연결해 재생하고, 꺼져 있으면 `authorizeAndPlayURI`로 Spotify를 깨워
+/// 재생을 시작한다. Spotify가 GYMUP으로 돌려보내는 URL(`handle(_:)`)로 연결을 이어받아 이후 일시정지 등을 제어한다.
 @MainActor
-private final class SpotifyAppRemotePlayback: NSObject, @preconcurrency SPTAppRemoteDelegate {
+final class SpotifyRemotePlayer: NSObject, @preconcurrency SPTAppRemoteDelegate {
+    static let shared = SpotifyRemotePlayer()
+
     private var appRemote: SPTAppRemote?
-    private var pendingPlaylistURI: String?
-    private var completion: ((Result<Void, Error>) -> Void)?
+    private var connectCompletion: ((Bool) -> Void)?
 
     func play(
         playlistURI: String,
         accessToken: String,
         configuration: SpotifyPlaylistConfiguration
     ) async throws {
-        guard completion == nil else { return }
-        if let appRemote, appRemote.isConnected {
-            guard let playerAPI = appRemote.playerAPI else {
-                throw PlaylistProviderError.playlistLoadFailed("Spotify 재생 제어를 사용할 수 없어요.")
+        let remote = remote(for: configuration)
+        if !remote.isConnected {
+            remote.connectionParameters.accessToken = accessToken
+            if await connect(remote) == false {
+                // Spotify 앱이 꺼져 있으면 연결이 실패한다. Spotify를 깨워 이 플레이리스트를 바로 재생시킨다.
+                try await wakeSpotifyAndPlay(playlistURI, remote: remote)
+                return
             }
-            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                playerAPI.play(playlistURI) { _, error in
-                    if let error {
-                        continuation.resume(throwing: error)
-                    } else {
-                        continuation.resume()
-                    }
+        }
+        guard let playerAPI = remote.playerAPI else {
+            throw PlaylistProviderError.playlistLoadFailed("Spotify 재생 제어를 사용할 수 없어요.")
+        }
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            playerAPI.play(playlistURI) { _, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume()
                 }
             }
-            return
-        }
-        let sdkConfiguration = SPTConfiguration(clientID: configuration.clientID, redirectURL: configuration.redirectURI)
-        let remote = SPTAppRemote(configuration: sdkConfiguration, logLevel: .error)
-        remote.delegate = self
-        remote.connectionParameters.accessToken = accessToken
-        pendingPlaylistURI = playlistURI
-
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            completion = { result in continuation.resume(with: result) }
-            appRemote = remote
-            remote.connect()
         }
     }
 
@@ -191,36 +201,59 @@ private final class SpotifyAppRemotePlayback: NSObject, @preconcurrency SPTAppRe
         appRemote?.playerAPI?.pause(nil)
     }
 
+    /// Spotify가 재생을 시작한 뒤 GYMUP으로 돌아오며 넘겨준 URL. 처리했으면 true.
+    @discardableResult
+    func handle(_ url: URL) -> Bool {
+        guard let appRemote, url.scheme == SpotifyPlaylistConfiguration.from()?.redirectScheme,
+              let parameters = appRemote.authorizationParameters(from: url) else { return false }
+        if let token = parameters[SPTAppRemoteAccessTokenKey] {
+            appRemote.connectionParameters.accessToken = token
+            appRemote.connect()
+        }
+        return true
+    }
+
+    private func remote(for configuration: SpotifyPlaylistConfiguration) -> SPTAppRemote {
+        if let appRemote { return appRemote }
+        let sdkConfiguration = SPTConfiguration(clientID: configuration.clientID, redirectURL: configuration.redirectURI)
+        let remote = SPTAppRemote(configuration: sdkConfiguration, logLevel: .error)
+        remote.delegate = self
+        appRemote = remote
+        return remote
+    }
+
+    private func connect(_ remote: SPTAppRemote) async -> Bool {
+        guard connectCompletion == nil else { return false }
+        return await withCheckedContinuation { continuation in
+            connectCompletion = { continuation.resume(returning: $0) }
+            remote.connect()
+        }
+    }
+
+    private func wakeSpotifyAndPlay(_ playlistURI: String, remote: SPTAppRemote) async throws {
+        let didOpenSpotify = await withCheckedContinuation { continuation in
+            remote.authorizeAndPlayURI(playlistURI) { continuation.resume(returning: $0) }
+        }
+        guard didOpenSpotify else {
+            throw PlaylistProviderError.notConnected("Spotify 앱을 설치하면 GYMUP에서 바로 재생할 수 있어요.")
+        }
+    }
+
+    private func finishConnect(_ success: Bool) {
+        let callback = connectCompletion
+        connectCompletion = nil
+        callback?(success)
+    }
+
     func appRemoteDidEstablishConnection(_ appRemote: SPTAppRemote) {
-        guard let pendingPlaylistURI else {
-            finish(.failure(PlaylistProviderError.playlistLoadFailed("재생할 Spotify 플레이리스트를 찾지 못했어요.")))
-            return
-        }
-        guard let playerAPI = appRemote.playerAPI else {
-            finish(.failure(PlaylistProviderError.playlistLoadFailed("Spotify 재생 제어를 사용할 수 없어요.")))
-            return
-        }
-        playerAPI.play(pendingPlaylistURI) { [weak self] _, error in
-            if let error {
-                self?.finish(.failure(error))
-            } else {
-                self?.finish(.success(()))
-            }
-        }
+        finishConnect(true)
     }
 
     func appRemote(_ appRemote: SPTAppRemote, didDisconnectWithError error: Error?) {
-        if let error { finish(.failure(error)) }
+        finishConnect(false)
     }
 
     func appRemote(_ appRemote: SPTAppRemote, didFailConnectionAttemptWithError error: Error?) {
-        finish(.failure(error ?? PlaylistProviderError.playlistLoadFailed("Spotify 앱에 연결하지 못했어요.")))
-    }
-
-    private func finish(_ result: Result<Void, Error>) {
-        let callback = completion
-        completion = nil
-        pendingPlaylistURI = nil
-        callback?(result)
+        finishConnect(false)
     }
 }
