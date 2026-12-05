@@ -57,6 +57,8 @@ let project = Project(
             settings: .settings(
                 base: [
                     "ASSETCATALOG_COMPILER_APPICON_NAME": "",
+                    // Spotify Developer Dashboard의 GYMUP 앱 Client ID(PKCE용 공개 값). Client secret은 앱에 넣지 않는다.
+                    "GYMUP_SPOTIFY_CLIENT_ID": "575481dbc18b4027bf180cdf72a888fe",
                     "CODE_SIGN_ENTITLEMENTS": "GYMUP/GYMUP.entitlements",
                 ],
                 configurations: [
