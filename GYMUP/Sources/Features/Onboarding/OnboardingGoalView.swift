@@ -14,8 +14,10 @@ struct OnboardingGoalView: View {
                 ForEach(choices.indices, id: \.self) { index in
                     Button { goal = index } label: {
                         VStack(alignment: .leading, spacing: 6) {
-                            Image(choices[index].2).resizable().scaledToFill().frame(maxWidth: .infinity)
-                                .frame(height: 128).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
+                            // 사진의 원래 비율 폭이 HStack으로 전달되면 화면 전체가 넘치므로, 틀 크기를 먼저 정하고 이미지를 얹는다.
+                            Color.clear.frame(maxWidth: .infinity).frame(height: 128)
+                                .overlay { Image(choices[index].2).resizable().scaledToFill() }
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12)
                                     .stroke(goal == index ? GymupColors.accent : .clear, lineWidth: 2))
                                 .overlay(alignment: .topTrailing) {
