@@ -28,6 +28,7 @@ let project = Project(
                     "UILaunchScreen": [:],
                     "NSSupportsLiveActivities": true,
                     "NSCameraUsageDescription": "운동 기록 사진을 촬영하기 위해 카메라 접근 권한이 필요합니다.",
+                    "NSPhotoLibraryAddUsageDescription": "운동 기록 사진을 앨범에 저장하기 위해 사진 추가 권한이 필요합니다.",
                     "NSAppleMusicUsageDescription": "운동 중 선택한 Apple Music 플레이리스트를 재생하기 위해 음악 접근 권한이 필요합니다.",
                     "UIBackgroundModes": ["audio"],
                     "LSApplicationQueriesSchemes": ["spotify"],
