@@ -1,8 +1,11 @@
 import SwiftUI
 
-/// 이메일·비밀번호 로그인과 회원가입 화면. 서버 기록을 쓰려면 이 화면을 먼저 거친다.
+/// 이메일 로그인(A1)과 회원가입(A2). 서버 기록을 쓰려면 이 화면을 먼저 거친다.
+/// 실패 상태는 피그마 A3~A7을 따른다: 필드 오류, 잠금 배너, 이미 가입된 이메일 링크, 네트워크 오류 다이얼로그.
 struct AccountAuthView: View {
     @State private var form: AccountAuthFormModel
+    @State private var isPasswordRevealed = false
+    @State private var isConfirmationRevealed = false
     @FocusState private var focusedField: Field?
 
     private enum Field: Hashable {
@@ -19,55 +22,96 @@ struct AccountAuthView: View {
         _form = State(initialValue: form)
     }
 
+    private var isRegister: Bool { form.mode == .register }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: GymupSpacing.xLarge) {
-                header
-                GymupSegmentedControl(selection: $form.mode)
-                    .accessibilityIdentifier("account.mode")
-                fields
-                if let errorMessage = form.errorMessage {
-                    Text(errorMessage)
-                        .font(GymupTypography.uiMedium)
-                        .foregroundStyle(GymupColors.critical)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .transition(.gymupContent)
-                        .accessibilityIdentifier("account.error")
-                }
-                submitButton
+        VStack(spacing: 0) {
+            if isRegister {
+                GymupDetailNavigationBar(title: "회원가입", onBack: { form.mode = .signIn })
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 56)
-            .padding(.bottom, GymupSpacing.xxLarge)
-            .animation(GymupMotion.standard, value: form.mode)
-            .animation(GymupMotion.standard, value: form.errorMessage)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    header
+                    if form.failure == .locked {
+                        AccountLockBanner()
+                            .transition(.gymupContent)
+                    }
+                    fields
+                    if case let .message(message) = form.failure {
+                        Text(message)
+                            .font(GymupTypography.uiCaption)
+                            .foregroundStyle(GymupColors.critical)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("account.error")
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, isRegister ? 16 : 66)
+                .padding(.bottom, GymupSpacing.xLarge)
+            }
+            .scrollDismissesKeyboard(.interactively)
+
+            callToAction
         }
-        .scrollDismissesKeyboard(.interactively)
         .background(GymupColors.canvas.ignoresSafeArea())
-        .onChange(of: form.errorMessage) { _, message in
-            guard message != nil else { return }
+        .animation(GymupMotion.standard, value: form.mode)
+        .animation(GymupMotion.standard, value: form.failure)
+        .onChange(of: form.failure) { _, failure in
+            guard failure != nil else { return }
             GymupHaptics.play(.error)
+        }
+        .onChange(of: form.mode) { _, _ in
+            isPasswordRevealed = false
+            isConfirmationRevealed = false
+        }
+        .alert("서버에 연결할 수 없어요", isPresented: isShowingNetworkFailure) {
+            Button("닫기", role: .cancel) { form.dismissFailure() }
+            Button("다시 시도") {
+                form.dismissFailure()
+                submit()
+            }
+        } message: {
+            Text("네트워크 상태를 확인하고 다시 시도해 주세요.")
         }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: GymupSpacing.small) {
-            Text("GYMUP")
-                .font(GymupTypography.display)
-                .foregroundStyle(GymupColors.accent)
-            Text(form.mode == .signIn ? "기록을 이어가려면\n로그인해 주세요" : "계정을 만들고\n기록을 쌓아 보세요")
+            if !isRegister {
+                AccountLogo()
+                Spacer().frame(height: 12)
+            }
+            Text(isRegister ? "GYMUP 계정 만들기" : "다시 만나서 반가워요")
                 .font(GymupTypography.homeTitle)
-                .lineSpacing(OnboardingProgress.titleLineSpacing)
                 .foregroundStyle(GymupColors.primaryText)
-                .contentTransition(.opacity)
                 .accessibilityAddTraits(.isHeader)
+            Text(isRegister ? "이메일과 비밀번호만 있으면 시작할 수 있어요" : "이메일로 로그인하고 기록을 이어가세요")
+                .font(GymupTypography.uiMedium)
+                .foregroundStyle(GymupColors.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var fields: some View {
         VStack(alignment: .leading, spacing: GymupSpacing.large) {
-            AccountInputField(title: "이메일", hint: nil) {
-                TextField("name@example.com", text: $form.email)
+            emailField
+            passwordField
+            if isRegister {
+                confirmationField
+            }
+        }
+    }
+
+    private var emailField: some View {
+        VStack(alignment: .leading, spacing: GymupSpacing.small) {
+            AccountTextField(
+                title: "이메일",
+                helper: form.failure == .emailTaken ? "이미 가입된 이메일이에요" : nil,
+                isError: form.failure == .invalidCredentials || form.failure == .emailTaken,
+                isFocused: focusedField == .email
+            ) {
+                TextField("", text: $form.email, prompt: placeholder("example@gymup.kr"))
                     .keyboardType(.emailAddress)
                     .textContentType(.username)
                     .textInputAutocapitalization(.never)
@@ -78,94 +122,144 @@ struct AccountAuthView: View {
                     .accessibilityIdentifier("account.email")
             }
 
-            AccountInputField(title: "비밀번호", hint: form.passwordHint) {
-                SecureField(form.mode == .register ? "12자 이상" : "비밀번호", text: $form.password)
-                    .textContentType(form.mode == .register ? .newPassword : .password)
-                    .focused($focusedField, equals: .password)
-                    .submitLabel(form.mode == .register ? .next : .go)
-                    .onSubmit {
-                        if form.mode == .register {
-                            focusedField = .confirmation
-                        } else {
-                            submit()
-                        }
+            if form.failure == .emailTaken {
+                Button(action: form.signInWithCurrentEmail) {
+                    HStack(spacing: 2) {
+                        Text("이 이메일로 로그인")
+                            .font(AccountTypography.link)
+                            .foregroundStyle(GymupColors.brandText)
+                        Image("A5IconChevronRight")
+                            .resizable()
+                            .frame(width: 14, height: 14)
+                            .accessibilityHidden(true)
                     }
-                    .accessibilityIdentifier("account.password")
-            }
-
-            if form.mode == .register {
-                AccountInputField(title: "비밀번호 확인", hint: form.confirmationHint) {
-                    SecureField("한 번 더 입력", text: $form.passwordConfirmation)
-                        .textContentType(.newPassword)
-                        .focused($focusedField, equals: .confirmation)
-                        .submitLabel(.go)
-                        .onSubmit { submit() }
-                        .accessibilityIdentifier("account.passwordConfirmation")
+                    .frame(minHeight: 28)
+                    .contentShape(Rectangle())
                 }
-                .transition(.gymupContent)
+                .buttonStyle(.gymupPressable)
+                .accessibilityIdentifier("account.signInWithEmail")
             }
         }
     }
 
-    private var submitButton: some View {
-        Button(action: submit) {
-            ZStack {
-                if form.isSubmitting {
-                    ProgressView().tint(.white)
-                } else {
-                    Text(form.mode.rawValue)
-                        .font(GymupTypography.headline)
-                }
+    private var passwordField: some View {
+        AccountTextField(
+            title: "비밀번호",
+            helper: passwordHelper,
+            isError: form.failure == .invalidCredentials || form.passwordHint != nil,
+            isFocused: focusedField == .password,
+            showsVisibilityToggle: true,
+            isRevealed: isPasswordRevealed,
+            onToggleVisibility: { isPasswordRevealed.toggle() },
+            field: { passwordInput }
+        )
+    }
+
+    private var passwordInput: some View {
+        secureInput(
+            text: $form.password,
+            placeholder: isRegister ? "12자 이상 입력" : "비밀번호 입력",
+            isRevealed: isPasswordRevealed
+        )
+        .textContentType(isRegister ? .newPassword : .password)
+        .focused($focusedField, equals: .password)
+        .submitLabel(isRegister ? .next : .go)
+        .onSubmit {
+            if isRegister {
+                focusedField = .confirmation
+            } else {
+                submit()
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 54)
-            .foregroundStyle(.white)
-            .background(GymupColors.accent, in: RoundedRectangle(cornerRadius: GymupRadius.medium))
         }
-        .buttonStyle(.gymupPressable)
-        .disabled(!form.canSubmit)
-        .opacity(form.canSubmit || form.isSubmitting ? 1 : 0.45)
-        .accessibilityIdentifier("account.submit")
+        .accessibilityIdentifier("account.password")
+    }
+
+    private var confirmationField: some View {
+        AccountTextField(
+            title: "비밀번호 확인",
+            helper: form.confirmationHint,
+            isError: form.confirmationHint != nil,
+            isFocused: focusedField == .confirmation,
+            showsVisibilityToggle: true,
+            isRevealed: isConfirmationRevealed,
+            onToggleVisibility: { isConfirmationRevealed.toggle() },
+            field: { confirmationInput }
+        )
+        .transition(.gymupContent)
+    }
+
+    private var confirmationInput: some View {
+        secureInput(
+            text: $form.passwordConfirmation,
+            placeholder: "비밀번호 다시 입력",
+            isRevealed: isConfirmationRevealed
+        )
+        .textContentType(.newPassword)
+        .focused($focusedField, equals: .confirmation)
+        .submitLabel(.go)
+        .onSubmit { submit() }
+        .accessibilityIdentifier("account.passwordConfirmation")
+    }
+
+    /// 로그인 실패 문구가 우선이고, 회원가입에서는 길이 안내를 항상 보여 준다.
+    private var passwordHelper: String? {
+        if form.failure == .invalidCredentials { return "이메일 또는 비밀번호가 맞지 않아요" }
+        if let hint = form.passwordHint { return hint }
+        return isRegister ? "12~128자로 입력해 주세요" : nil
+    }
+
+    private var callToAction: some View {
+        VStack(spacing: 14) {
+            AccountSwitchLink(
+                prompt: isRegister ? "이미 계정이 있나요?" : "아직 계정이 없나요?",
+                action: isRegister ? "로그인" : "회원가입"
+            ) {
+                focusedField = nil
+                form.mode = isRegister ? .signIn : .register
+            }
+            .accessibilityIdentifier("account.switchMode")
+
+            AccountPrimaryButton(
+                title: isRegister ? "가입하기" : "로그인",
+                loadingTitle: isRegister ? "가입 중" : "로그인 중",
+                isLoading: form.isSubmitting,
+                isEnabled: form.canSubmit,
+                action: submit
+            )
+            .accessibilityIdentifier("account.submit")
+        }
+        .padding(.horizontal, 36)
+        .padding(.vertical, GymupSpacing.small)
+    }
+
+    private var isShowingNetworkFailure: Binding<Bool> {
+        Binding(
+            get: { form.failure == .network },
+            set: { isPresented in
+                if !isPresented, form.failure == .network { form.dismissFailure() }
+            }
+        )
+    }
+
+    @ViewBuilder
+    private func secureInput(text: Binding<String>, placeholder: String, isRevealed: Bool) -> some View {
+        if isRevealed {
+            TextField("", text: text, prompt: self.placeholder(placeholder))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        } else {
+            SecureField("", text: text, prompt: self.placeholder(placeholder))
+        }
+    }
+
+    private func placeholder(_ text: String) -> Text {
+        Text(text).foregroundStyle(GymupColors.tertiaryText)
     }
 
     private func submit() {
         guard form.canSubmit else { return }
         focusedField = nil
         Task { await form.submit() }
-    }
-}
-
-private struct AccountInputField<Field: View>: View {
-    let title: String
-    let hint: String?
-    @ViewBuilder let field: Field
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: GymupSpacing.small) {
-            Text(title)
-                .font(GymupTypography.uiSemibold)
-                .foregroundStyle(GymupColors.secondaryText)
-
-            field
-                .font(GymupTypography.body)
-                .foregroundStyle(GymupColors.primaryText)
-                .tint(GymupColors.accent)
-                .padding(.horizontal, GymupSpacing.large)
-                .frame(height: 52)
-                .background(GymupColors.surface, in: RoundedRectangle(cornerRadius: GymupRadius.medium))
-                .overlay {
-                    RoundedRectangle(cornerRadius: GymupRadius.medium)
-                        .strokeBorder(hint == nil ? GymupColors.separator : GymupColors.critical, lineWidth: 1)
-                }
-                .accessibilityLabel(title)
-
-            if let hint {
-                Text(hint)
-                    .font(GymupTypography.uiCaption)
-                    .foregroundStyle(GymupColors.critical)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
     }
 }
 
