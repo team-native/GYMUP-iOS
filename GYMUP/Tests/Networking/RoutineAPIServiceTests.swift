@@ -3,6 +3,31 @@ import XCTest
 @testable import GYMUP
 
 final class RoutineAPIServiceTests: NetworkingTestCase {
+    func testRoutinePlaylistLookupDecodesLinkedAndEmptyPlaylist() async throws {
+        var capturedRequest: URLRequest?
+        installJSONResponse([
+            "routineId": "server-1",
+            "playlist": [
+                "provider": "spotify",
+                "playlistId": "37i9",
+                "playlistName": "Heavy Lifting",
+                "externalUrl": "https://open.spotify.com/playlist/37i9"
+            ],
+            "updatedAt": "2026-12-05T01:00:00Z"
+        ]) { capturedRequest = $0 }
+        let service = RoutineAPIService(client: try makeClient(token: "test-token"))
+
+        let linked = try await service.playlist(routineId: "server-1")
+
+        XCTAssertEqual(capturedRequest?.httpMethod, "GET")
+        XCTAssertEqual(capturedRequest?.url?.path, "/api/v1/routines/server-1/playlist")
+        XCTAssertEqual(linked.playlist?.playlistName, "Heavy Lifting")
+
+        installJSONResponse(["routineId": "server-1", "playlist": NSNull(), "updatedAt": "2026-12-05T01:00:00Z"])
+        let empty = try await service.playlist(routineId: "server-1")
+        XCTAssertNil(empty.playlist)
+    }
+
     func testRoutineExercisePatchAndAbsoluteOrderUseDocumentedContracts() async throws {
         var capturedRequests: [URLRequest] = []
         installJSONResponses(

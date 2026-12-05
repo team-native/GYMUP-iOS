@@ -9,15 +9,22 @@ struct ProfilePlaylistView: View {
     @State private var saveErrorMessage: String?
 
     private let routineService: RoutineAPIService?
+    private let focusedRoutineID: String?
 
+    /// `focusedRoutineID`를 주면 그 루틴만 보여 준다(루틴 상세에서 들어올 때).
     @MainActor
-    init(store: RoutineStore, routineService: RoutineAPIService?) {
+    init(store: RoutineStore, routineService: RoutineAPIService?, focusedRoutineID: String? = nil) {
         self.store = store
         _routineViewModel = State(initialValue: RoutineViewModel(store: store, routineCreator: routineService))
         self.routineService = routineService
+        self.focusedRoutineID = focusedRoutineID
+        let linkedProvider = focusedRoutineID.flatMap { store.routine(id: $0)?.linkedPlaylist?.provider }
+        _selectedProvider = State(initialValue: linkedProvider ?? .appleMusic)
     }
 
-    private var routines: [RoutinePlan] { store.routines.filter { !$0.isEmpty } }
+    private var routines: [RoutinePlan] {
+        store.routines.filter { !$0.isEmpty && (focusedRoutineID == nil || $0.id == focusedRoutineID) }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -69,6 +76,7 @@ struct ProfilePlaylistView: View {
         }
         .background(GymupColors.canvas.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .task { await refreshPlaylistsFromServer() }
         .sheet(item: $selectionPresentation) { presentation in
             ProfilePlaylistTrackSelectionView(presentation: presentation) { item in
                 try await savePlaylist(item, for: presentation.routineID)
@@ -109,6 +117,14 @@ struct ProfilePlaylistView: View {
         }
         .padding(GymupSpacing.xSmall)
         .background(GymupColors.surface, in: RoundedRectangle(cornerRadius: GymupRadius.medium))
+    }
+
+    @MainActor
+    private func refreshPlaylistsFromServer() async {
+        guard let routineService else { return }
+        for routine in routines where routine.serverRoutineId != nil {
+            await store.refreshPlaylist(for: routine.id, using: routineService)
+        }
     }
 
     @MainActor

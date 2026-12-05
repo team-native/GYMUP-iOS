@@ -180,6 +180,8 @@ struct WorkoutSessionPlan: Identifiable, Equatable {
     let title: String
     let estimatedDurationMinutes: Int
     var exercises: [WorkoutSessionExercise]
+    /// 루틴에 연결된 플레이리스트. 운동 중 음악 시트가 먼저 고른다.
+    var linkedPlaylist: RoutinePlaylistReference?
 
     static func make(from routine: RoutinePlan) -> WorkoutSessionPlan? {
         guard !routine.exercises.isEmpty,
@@ -200,7 +202,8 @@ struct WorkoutSessionPlan: Identifiable, Equatable {
             )
         }
         return WorkoutSessionPlan(id: routine.id, name: routine.name, title: routine.title,
-                                  estimatedDurationMinutes: routine.durationMinutes, exercises: exercises)
+                                  estimatedDurationMinutes: routine.durationMinutes, exercises: exercises,
+                                  linkedPlaylist: routine.linkedPlaylist)
     }
 
     static func sample(for routineID: String) -> WorkoutSessionPlan {

@@ -5,19 +5,24 @@ struct RoutineDetailView: View {
     let onDuplicate: (String) -> Void
     let onDelete: () -> Void
     let onStart: () -> Void
+    let onPlaylist: () -> Void
     let isStarting: Bool
     let isStartDisabled: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: RoutineDetailViewModel
 
-    init(store: RoutineStore, routineID: String, onEdit: @escaping () -> Void,
-         onDuplicate: @escaping (String) -> Void, onDelete: @escaping () -> Void,
-         onStart: @escaping () -> Void, isStarting: Bool = false, isStartDisabled: Bool = false) {
-        _viewModel = State(initialValue: RoutineDetailViewModel(store: store, routineID: routineID))
+    init(store: RoutineStore, routineID: String, playlistReader: RoutinePlaylistReading? = nil,
+         onEdit: @escaping () -> Void, onDuplicate: @escaping (String) -> Void, onDelete: @escaping () -> Void,
+         onStart: @escaping () -> Void, onPlaylist: @escaping () -> Void = {},
+         isStarting: Bool = false, isStartDisabled: Bool = false) {
+        _viewModel = State(initialValue: RoutineDetailViewModel(
+            store: store, routineID: routineID, playlistReader: playlistReader
+        ))
         self.onEdit = onEdit
         self.onDuplicate = onDuplicate
         self.onDelete = onDelete
         self.onStart = onStart
+        self.onPlaylist = onPlaylist
         self.isStarting = isStarting
         self.isStartDisabled = isStartDisabled
     }
@@ -41,7 +46,7 @@ struct RoutineDetailView: View {
                             ForEach(routine.exercises) { exercise in
                                 RoutineExerciseRow(exercise: exercise)
                             }
-                            playlist
+                            playlist(routine.linkedPlaylist)
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
@@ -53,6 +58,7 @@ struct RoutineDetailView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .task { await viewModel.refreshPlaylist() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if viewModel.routine != nil { actions }
         }
@@ -130,26 +136,34 @@ struct RoutineDetailView: View {
         }
     }
 
-    private var playlist: some View {
-        HStack(spacing: 12) {
-            Image("R2IconMusic").resizable().frame(width: 20, height: 20)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("플레이리스트 연결")
-                    .font(GymupTypography.uiStrong)
-                    .foregroundStyle(GymupColors.secondaryText)
-                    .frame(minHeight: 21)
-                Text("PLAYLIST-001 · V2 예정")
-                    .font(GymupTypography.uiCaption)
-                    .foregroundStyle(GymupColors.tertiaryText)
-                    .frame(minHeight: 15)
+    private func playlist(_ linked: RoutinePlaylistReference?) -> some View {
+        Button(action: onPlaylist) {
+            HStack(spacing: 12) {
+                Image("R2IconMusic").resizable().frame(width: 20, height: 20)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(linked?.playlistName ?? "플레이리스트 연결")
+                        .font(GymupTypography.uiStrong)
+                        .foregroundStyle(linked == nil ? GymupColors.secondaryText : GymupColors.primaryText)
+                        .lineLimit(1)
+                        .frame(minHeight: 21)
+                    Text(linked.map { "\($0.provider.displayName) · 운동 중 바로 재생" } ?? "음악 서비스의 플레이리스트를 연결해요")
+                        .font(GymupTypography.uiCaption)
+                        .foregroundStyle(GymupColors.tertiaryText)
+                        .frame(minHeight: 15)
+                }
+                Spacer()
+                Image("H3IconChevronRight").resizable().frame(width: 18, height: 18)
             }
-            Spacer()
-            Image("H3IconChevronRight").resizable().frame(width: 18, height: 18)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(GymupColors.border).frame(height: 1)
+            }
         }
-        .padding(.vertical, 14)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(GymupColors.border).frame(height: 1)
-        }
+        .buttonStyle(.gymupPressable)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(linked == nil ? "플레이리스트를 연결합니다" : "연결된 플레이리스트를 바꿉니다")
+        .accessibilityIdentifier("routine.detail.playlist")
     }
 
     private var actions: some View {

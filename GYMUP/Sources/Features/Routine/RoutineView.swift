@@ -13,6 +13,7 @@ struct RoutineView: View {
     @State private var workoutStartFailure: RoutineSyncFailure?
     @Binding private var requestedRoutineID: String?
     @Binding private var requestedExerciseAddRoutineID: String?
+    private let routineService: RoutineAPIService?
 
     @MainActor
     init(store: RoutineStore, historyStore: HistoryStore, apiServiceContainer: APIServiceContainer? = nil,
@@ -29,6 +30,7 @@ struct RoutineView: View {
             )
         )
         self.historyStore = historyStore
+        self.routineService = apiServiceContainer?.routine
         self.onDetailRouteChanged = onDetailRouteChanged
         self.onEmptyStartAttempt = onEmptyStartAttempt
         self._requestedRoutineID = requestedRoutineID
@@ -76,6 +78,7 @@ struct RoutineView: View {
                     RoutineDetailView(
                         store: viewModel.store,
                         routineID: id,
+                        playlistReader: routineService,
                         onEdit: { path.append(.edit(id)) },
                         onDuplicate: { _ in
                             path.removeAll()
@@ -86,6 +89,7 @@ struct RoutineView: View {
                             if path.last == .detail(id) { path.removeLast() }
                         },
                         onStart: { startWorkout(id) },
+                        onPlaylist: { path.append(.playlist(id)) },
                         isStarting: viewModel.preparingServerRoutineID == id,
                         isStartDisabled: viewModel.isPreparingServerRoutineID
                     )
@@ -115,6 +119,8 @@ struct RoutineView: View {
                     } else {
                         GymupEmptyState(symbol: "dumbbell", title: "루틴을 열 수 없어요", message: "루틴 내용을 확인해 주세요.")
                     }
+                case .playlist(let id):
+                    ProfilePlaylistView(store: viewModel.store, routineService: routineService, focusedRoutineID: id)
                 default:
                     RoutinePendingView(route: route)
                 }

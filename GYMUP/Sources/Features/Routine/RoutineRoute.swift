@@ -8,6 +8,7 @@ enum RoutineRoute: Hashable {
     case emptyStart(String)
     case workout(String)
     case serverWorkout(String, serverWorkoutID: String, startedAt: Date)
+    case playlist(String)
 
     var title: String {
         switch self {
@@ -18,6 +19,7 @@ enum RoutineRoute: Hashable {
         case .emptyStart: "빈 루틴"
         case .workout: "운동"
         case .serverWorkout: "운동"
+        case .playlist: "플레이리스트"
         }
     }
 }

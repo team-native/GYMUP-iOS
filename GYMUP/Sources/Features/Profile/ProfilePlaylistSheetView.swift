@@ -2,7 +2,11 @@ import SwiftUI
 
 struct ProfilePlaylistSheetView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var viewModel = WorkoutMusicPlaybackViewModel()
+    @State private var viewModel: WorkoutMusicPlaybackViewModel
+
+    init(linkedPlaylist: RoutinePlaylistReference? = nil) {
+        _viewModel = State(initialValue: WorkoutMusicPlaybackViewModel(linkedPlaylist: linkedPlaylist))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: GymupSpacing.large) {
@@ -35,10 +39,11 @@ struct ProfilePlaylistSheetView: View {
                     .font(GymupTypography.sectionTitle)
                     .foregroundStyle(GymupColors.primaryText)
                     .accessibilityAddTraits(.isHeader)
-                Text("음악 서비스를 연결하고 운동 중 재생해요.")
+                Text(subtitle)
                     .font(GymupTypography.caption)
                     .foregroundStyle(GymupColors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("workout.music.subtitle")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { dismiss() } label: {
@@ -51,6 +56,11 @@ struct ProfilePlaylistSheetView: View {
             .buttonStyle(.gymupPressable)
             .accessibilityLabel("닫기")
         }
+    }
+
+    private var subtitle: String {
+        guard let linked = viewModel.linkedPlaylist else { return "음악 서비스를 연결하고 운동 중 재생해요." }
+        return "이 루틴에 연결됨 · \(linked.playlistName)"
     }
 
     private var providerPicker: some View {

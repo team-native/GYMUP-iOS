@@ -18,6 +18,16 @@ final class WorkoutMusicPlaybackViewModel {
     private(set) var needsSpotifyConnection = false
     var selectedProvider: PlaylistProvider = .appleMusic
     var selectedPlaylistID: String?
+    /// 루틴에 연결된 플레이리스트. 있으면 그 서비스와 항목을 먼저 고른다.
+    let linkedPlaylist: RoutinePlaylistReference?
+
+    init(linkedPlaylist: RoutinePlaylistReference? = nil) {
+        self.linkedPlaylist = linkedPlaylist
+        if let linkedPlaylist {
+            selectedProvider = linkedPlaylist.provider
+            selectedPlaylistID = linkedPlaylist.playlistId
+        }
+    }
 
     func load(provider: PlaylistProvider) async {
         guard !isLoading else { return }
@@ -36,7 +46,16 @@ final class WorkoutMusicPlaybackViewModel {
         items = catalog.items
         errorMessage = catalog.errorMessage
         needsSpotifyConnection = catalog.needsSpotifyConnection
-        if selectedPlaylistID == nil || !items.contains(where: { $0.playlistId == selectedPlaylistID }) {
+        selectPreferredPlaylist()
+    }
+
+    /// 지금 선택이 목록에 없으면 연결된 플레이리스트, 그다음 첫 항목 순으로 고른다.
+    func selectPreferredPlaylist() {
+        if let selectedPlaylistID, items.contains(where: { $0.playlistId == selectedPlaylistID }) { return }
+        if let linkedPlaylist, linkedPlaylist.provider == selectedProvider,
+           items.contains(where: { $0.playlistId == linkedPlaylist.playlistId }) {
+            selectedPlaylistID = linkedPlaylist.playlistId
+        } else {
             selectedPlaylistID = items.first?.playlistId
         }
     }
@@ -50,7 +69,7 @@ final class WorkoutMusicPlaybackViewModel {
         items = catalog.items
         errorMessage = catalog.errorMessage
         needsSpotifyConnection = catalog.needsSpotifyConnection
-        selectedPlaylistID = items.first?.playlistId
+        selectPreferredPlaylist()
     }
 
     func retry() async {
