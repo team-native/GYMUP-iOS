@@ -154,7 +154,7 @@ struct ProfilePlaylistSheetView: View {
     private func playlistRow(_ item: PlaylistCatalogItem) -> some View {
         let selected = viewModel.selectedPlaylistID == item.playlistId
         return Button {
-            viewModel.selectedPlaylistID = item.playlistId
+            Task { await viewModel.select(item.playlistId) }
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: GymupSpacing.xSmall) {
