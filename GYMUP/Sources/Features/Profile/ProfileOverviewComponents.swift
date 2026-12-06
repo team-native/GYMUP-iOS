@@ -171,13 +171,11 @@ struct ProfilePlaylistSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: GymupSpacing.small) {
-            ProfileSectionTitle("V2")
+            ProfileSectionTitle("Music")
             ProfileSettingRow(
                 icon: "music.note",
                 title: "루틴별 플레이리스트",
                 subtitle: "Apple Music · Spotify 연결",
-                value: "V2",
-                valueColor: GymupColors.tertiaryText,
                 action: onPlaylist
             )
             .overlay(alignment: .bottom) { ProfileRowSeparator(horizontalInset: 16) }
