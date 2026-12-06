@@ -40,9 +40,11 @@ struct RoutinePlan: Identifiable, Hashable, Codable {
     var muscleGroups: [String] = []
     var summarySetCount: Int?
     var totalPlannedSets: Int { exercises.reduce(0) { $0 + $1.setCount } }
-    var displayedSetCount: Int { summarySetCount ?? totalPlannedSets }
+    /// 운동 목록이 있으면 목록에서 센 값을 믿는다. 예전에 저장된 요약 숫자가 실제 목록과 어긋나 "6종목인데 5개" 같은 표시가 나왔다.
+    var displayedSetCount: Int { exercises.isEmpty ? (summarySetCount ?? 0) : totalPlannedSets }
+    var displayedExerciseCount: Int { exercises.isEmpty ? exerciseCount : exercises.count }
 
-    var isEmpty: Bool { exerciseCount == 0 }
+    var isEmpty: Bool { displayedExerciseCount == 0 }
 
     /// 이 루틴에 연결된 플레이리스트. 서버가 루틴당 하나만 두므로 하나만 돌려준다.
     /// 예전 데이터에 서비스별로 여러 개가 남아 있으면 `PlaylistProvider.allCases` 순서로 고른다.
@@ -50,11 +52,11 @@ struct RoutinePlan: Identifiable, Hashable, Codable {
         guard let playlistReferences else { return nil }
         return PlaylistProvider.allCases.lazy.compactMap { playlistReferences[$0.rawValue] }.first
     }
-    var summary: String { "\(title) · \(exerciseCount)종목 · 약 \(durationMinutes)분 · \(lastPerformed)" }
+    var summary: String { "\(title) · \(displayedExerciseCount)종목 · 약 \(durationMinutes)분 · \(lastPerformed)" }
 
     static let samples: [RoutinePlan] = {
         var plans = [
-        RoutinePlan(id: "upper-a", name: "UPPER A", title: "상체 A", exerciseCount: 6,
+        RoutinePlan(id: "upper-a", name: "UPPER A", title: "상체 A", exerciseCount: 5,
                     durationMinutes: 55, lastPerformed: "3일 전", coverAssetName: "R1RoutineUpper", isRecommended: true),
         RoutinePlan(id: "lower-b", name: "LOWER B", title: "하체 B", exerciseCount: 5,
                     durationMinutes: 60, lastPerformed: "5일 전", coverAssetName: "R1RoutineLower", isRecommended: false),
@@ -66,7 +68,6 @@ struct RoutinePlan: Identifiable, Hashable, Codable {
             case "upper-a":
                 plans[index].exercises = RoutineExercise.upper
                 plans[index].muscleGroups = ["가슴", "어깨", "삼두"]
-                plans[index].summarySetCount = 21
             case "lower-b":
                 plans[index].exercises = RoutineExercise.lower
                 plans[index].muscleGroups = ["하체", "코어"]
