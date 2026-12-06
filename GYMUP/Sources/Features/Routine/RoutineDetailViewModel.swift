@@ -49,6 +49,6 @@ final class RoutineDetailViewModel {
 
     var summary: String {
         guard let routine else { return "" }
-        return "\(routine.title) · \(routine.exerciseCount)종목 · 약 \(routine.durationMinutes)분 · \(routine.displayedSetCount)세트"
+        return "\(routine.title) · \(routine.displayedExerciseCount)종목 · 약 \(routine.durationMinutes)분 · \(routine.displayedSetCount)세트"
     }
 }
