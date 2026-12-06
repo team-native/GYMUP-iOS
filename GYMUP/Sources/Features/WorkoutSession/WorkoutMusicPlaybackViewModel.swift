@@ -70,6 +70,12 @@ final class WorkoutMusicPlaybackViewModel {
         }
     }
 
+    /// 시트를 열 때 Spotify 연결을 조용히 되살려 실제 재생 상태(재생/일시 정지)를 맞춘다.
+    func refreshPlaybackState() async {
+        guard selectedProvider == .spotify else { return }
+        await spotifyRemote.reconnectIfPossible()
+    }
+
     func connectSpotify() async {
         guard !isLoading else { return }
         isLoading = true
