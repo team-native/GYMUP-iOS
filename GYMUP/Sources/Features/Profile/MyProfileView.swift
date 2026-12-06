@@ -23,6 +23,9 @@ struct MyProfileView: View {
     @State private var restTimeSheetDetent: PresentationDetent = .height(426)
     @State private var isPlaylistPresented = false
     @State private var isConfirmingSignOut = false
+    @State private var isConfirmingAccountDeletion = false
+    @State private var isDeletingAccount = false
+    @State private var accountDeletionError: String?
     @Environment(AccountSessionModel.self) private var account: AccountSessionModel?
 
     @MainActor
@@ -112,7 +115,11 @@ struct MyProfileView: View {
                         )
                         ProfilePlaylistSection { perform(.playlist) }
                         if account?.canSignOut == true {
-                            ProfileAccountSection { isConfirmingSignOut = true }
+                            ProfileAccountSection(
+                                onSignOut: { isConfirmingSignOut = true },
+                                onDeleteAccount: { isConfirmingAccountDeletion = true }
+                            )
+                            .disabled(isDeletingAccount)
                         }
                     }
                     .padding(.horizontal, 20)
@@ -132,6 +139,34 @@ struct MyProfileView: View {
                 Button("취소", role: .cancel) {}
             } message: {
                 Text("이 기기에 저장된 운동 기록은 그대로 남아요.")
+            }
+            .confirmationDialog(
+                "정말 탈퇴할까요?",
+                isPresented: $isConfirmingAccountDeletion,
+                titleVisibility: .visible
+            ) {
+                Button("탈퇴하기", role: .destructive) { deleteAccount() }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text("계정과 서버에 저장된 운동 기록이 삭제되고 되돌릴 수 없어요.")
+            }
+            .alert(
+                "탈퇴하지 못했어요",
+                isPresented: Binding(
+                    get: { accountDeletionError != nil },
+                    set: { if !$0 { accountDeletionError = nil } }
+                )
+            ) {
+                Button("확인", role: .cancel) {}
+            } message: {
+                Text(accountDeletionError ?? "")
+            }
+            .overlay {
+                if isDeletingAccount {
+                    ProgressView("탈퇴 처리 중")
+                        .padding(GymupSpacing.large)
+                        .background(GymupColors.surface, in: RoundedRectangle(cornerRadius: GymupRadius.medium))
+                }
             }
             .navigationDestination(isPresented: $isLevelPresented) {
                 LevelView(onNavigationStateChanged: { _ in }, viewModel: levelViewModel)
@@ -217,6 +252,21 @@ struct MyProfileView: View {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         notificationPermissionSnapshot = ProfileNotificationPermissionSnapshot(settings: settings)
         await self.settings.refreshReminders()
+    }
+
+    /// 성공하면 로그인 상태가 풀려 앱이 로그인 화면으로 바뀐다. 실패하면 이유를 알린다.
+    private func deleteAccount() {
+        guard let account, !isDeletingAccount else { return }
+        isDeletingAccount = true
+        Task {
+            defer { isDeletingAccount = false }
+            do {
+                try await account.deleteAccount()
+            } catch {
+                accountDeletionError = AccountSessionModel.deleteAccountFailureMessage(for: error)
+                GymupHaptics.play(.error)
+            }
+        }
     }
 }
 

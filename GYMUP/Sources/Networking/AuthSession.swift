@@ -65,6 +65,13 @@ actor AuthSession: BearerTokenRefreshing {
         try? await service.logout(refreshToken: refreshToken)
     }
 
+    /// 서버에서 계정을 지운 뒤에만 이 기기의 세션을 지운다. 실패하면 로그인 상태를 그대로 둔다.
+    func deleteAccount() async throws {
+        guard let accessToken = try await accessToken() else { throw AuthSessionError.signedOut }
+        try await service.deleteAccount(accessToken: accessToken)
+        clearSession()
+    }
+
     // MARK: - BearerTokenRefreshing
 
     func accessToken() async throws -> String? {

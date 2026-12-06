@@ -187,17 +187,28 @@ struct ProfilePlaylistSection: View {
 
 struct ProfileAccountSection: View {
     let onSignOut: () -> Void
+    let onDeleteAccount: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: GymupSpacing.small) {
             ProfileSectionTitle("계정")
-            ProfileSettingRow(
-                icon: "rectangle.portrait.and.arrow.right",
-                title: "로그아웃",
-                subtitle: "이 기기에서 로그인 정보를 지워요",
-                action: onSignOut
-            )
-            .accessibilityIdentifier("profile.signOut")
+            VStack(spacing: 0) {
+                ProfileSettingRow(
+                    icon: "rectangle.portrait.and.arrow.right",
+                    title: "로그아웃",
+                    subtitle: "이 기기에서 로그인 정보를 지워요",
+                    action: onSignOut
+                )
+                .overlay(alignment: .bottom) { ProfileRowSeparator(horizontalInset: 16) }
+                .accessibilityIdentifier("profile.signOut")
+                ProfileSettingRow(
+                    icon: "person.crop.circle.badge.xmark",
+                    title: "회원 탈퇴",
+                    subtitle: "계정과 서버에 저장된 기록을 삭제해요",
+                    action: onDeleteAccount
+                )
+                .accessibilityIdentifier("profile.deleteAccount")
+            }
         }
     }
 }

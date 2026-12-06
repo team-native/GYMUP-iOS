@@ -124,6 +124,54 @@ final class AuthSessionTests: XCTestCase {
         XCTAssertThrowsError(try AuthTokens(pair: makePair(tokenType: "Bearer", expiresAt: "tomorrow")))
     }
 
+    func testDeleteAccountClearsSessionOnlyAfterServerSucceeds() async throws {
+        let service = FakeAuthService(now: now)
+        let store = InMemoryAuthTokenStore(tokens: makeTokens(access: "a", refresh: "r", accessIn: 600, refreshIn: 3_600))
+        let session = makeSession(service: service, store: store)
+
+        try await session.deleteAccount()
+
+        let deletedWith = await service.deletedWith
+        let isSignedIn = await session.isSignedIn
+        XCTAssertEqual(deletedWith, ["a"])
+        XCTAssertFalse(isSignedIn)
+        XCTAssertNil(store.load())
+    }
+
+    func testDeleteAccountFailureKeepsSession() async {
+        let failure = APIClientError.server(statusCode: 500, detail: ServerErrorDetail(code: "INTERNAL", message: ""))
+        let service = FakeAuthService(now: now, deleteFailure: failure)
+        let store = InMemoryAuthTokenStore(tokens: makeTokens(access: "a", refresh: "r", accessIn: 600, refreshIn: 3_600))
+        let session = makeSession(service: service, store: store)
+
+        do {
+            try await session.deleteAccount()
+            XCTFail("서버가 실패하면 오류를 던져야 한다")
+        } catch {}
+
+        let isSignedIn = await session.isSignedIn
+        XCTAssertTrue(isSignedIn)
+        XCTAssertNotNil(store.load())
+    }
+
+    @MainActor
+    func testDeleteAccountFailureMessages() {
+        XCTAssertEqual(
+            AccountSessionModel.deleteAccountFailureMessage(
+                for: APIClientError.server(statusCode: 404, detail: ServerErrorDetail(code: "NOT_FOUND", message: ""))
+            ),
+            "아직 회원 탈퇴를 처리할 수 없어요. 잠시 후 다시 시도해 주세요."
+        )
+        XCTAssertEqual(
+            AccountSessionModel.deleteAccountFailureMessage(for: URLError(.notConnectedToInternet)),
+            "네트워크 상태를 확인하고 다시 시도해 주세요."
+        )
+        XCTAssertEqual(
+            AccountSessionModel.deleteAccountFailureMessage(for: AuthSessionError.signedOut),
+            "로그인이 만료됐어요. 다시 로그인한 뒤 탈퇴해 주세요."
+        )
+    }
+
     private func makeSession(service: FakeAuthService, store: InMemoryAuthTokenStore) -> AuthSession {
         let fixedNow = now
         return AuthSession(service: service, store: store, now: { fixedNow })
@@ -159,11 +207,19 @@ private actor FakeAuthService: AuthServing {
     private(set) var loginEmails: [String] = []
     private(set) var refreshedWith: [String] = []
     private(set) var loggedOutWith: [String] = []
+    private(set) var deletedWith: [String] = []
+    private let deleteFailure: Error?
 
-    init(now: Date, refreshDelay: Duration = .zero, refreshFailure: Error? = nil) {
+    init(now: Date, refreshDelay: Duration = .zero, refreshFailure: Error? = nil, deleteFailure: Error? = nil) {
         self.now = now
         self.refreshDelay = refreshDelay
         self.refreshFailure = refreshFailure
+        self.deleteFailure = deleteFailure
+    }
+
+    func deleteAccount(accessToken: String) async throws {
+        if let deleteFailure { throw deleteFailure }
+        deletedWith.append(accessToken)
     }
 
     func register(email: String, password: String) async throws -> AuthTokenPairResponse {
