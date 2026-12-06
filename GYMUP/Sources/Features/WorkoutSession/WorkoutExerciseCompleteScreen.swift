@@ -24,7 +24,7 @@ struct WorkoutExerciseCompleteScreen: View {
 
                     completionMetrics
 
-                    Text("NEXT · \(min(nextExerciseIndex + 2, totalExerciseCount)) / \(totalExerciseCount)")
+                    Text("NEXT · \(min(nextExerciseIndex + 1, totalExerciseCount)) / \(totalExerciseCount)")
                         .font(GymupTypography.label)
                         .tracking(0.16)
                         .foregroundStyle(GymupColors.secondaryText)
