@@ -29,9 +29,10 @@ struct WorkoutPlateCalculatorSheet: View {
                     Text(weight(target)).font(GymupTypography.routineTitle)
                     Text("KG 목표").font(GymupTypography.uiStrong).foregroundStyle(GymupColors.secondaryText)
                 }
-                Image("W10Equipment")
-                    .resizable().scaledToFit().frame(maxWidth: 320).frame(height: 120)
-                    .frame(maxWidth: .infinity).accessibilityHidden(true)
+                // 지금 끼운 원판대로 그린다. +/−로 바꾸면 그림도 같이 바뀐다.
+                WorkoutBarbellPreview(plateCounts: viewModel.plateCounts)
+                    .frame(maxWidth: 320).frame(height: 120)
+                    .frame(maxWidth: .infinity)
                 row("바", "20 kg")
                 if !viewModel.hasEditedPlates {
                     row("추천 조합 (한쪽)", plateDescription)
