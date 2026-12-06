@@ -45,6 +45,7 @@ struct WorkoutSessionSetTable: View {
     let onAdjustWeight: (Double) -> Void
     let onInputWeight: () -> Void
     let onAdjustRepetitions: (Int) -> Void
+    let setCountActions: WorkoutSetCountActions
 
     var body: some View {
         VStack(spacing: 0) {
@@ -52,6 +53,8 @@ struct WorkoutSessionSetTable: View {
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in
                 setRow(set, index: index)
             }
+            setCountButtons
+                .padding(.top, 10)
             if let currentSetIndex, exercise.sets.indices.contains(currentSetIndex) {
                 HStack(spacing: 10) {
                     WorkoutSessionValueAdjuster(
@@ -74,6 +77,34 @@ struct WorkoutSessionSetTable: View {
             }
         }
         .padding(.horizontal, 20)
+    }
+
+    private var setCountButtons: some View {
+        HStack(spacing: 10) {
+            setCountButton(
+                title: "세트 빼기", symbol: "minus", isEnabled: setCountActions.canRemove,
+                identifier: "workout.remove-set", action: setCountActions.onRemove
+            )
+            setCountButton(
+                title: "세트 추가", symbol: "plus", isEnabled: setCountActions.canAdd,
+                identifier: "workout.add-set", action: setCountActions.onAdd
+            )
+        }
+    }
+
+    private func setCountButton(
+        title: String, symbol: String, isEnabled: Bool, identifier: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(GymupTypography.uiMedium)
+                .foregroundStyle(isEnabled ? GymupColors.primaryText : GymupColors.tertiaryText)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(GymupColors.elevatedSurface, in: Capsule())
+        }
+        .buttonStyle(.gymupPressable)
+        .disabled(!isEnabled)
+        .accessibilityIdentifier(identifier)
     }
 
     private var columnHeaders: some View {

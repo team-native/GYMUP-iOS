@@ -5,6 +5,8 @@ import Observation
 @MainActor
 final class WorkoutSessionViewModel {
     private(set) var plan: WorkoutSessionPlan
+    /// 운동을 시작할 때 서버와 맞춘 운동별 세트 수. 서버는 이보다 많은 세트를 받지 않는다.
+    let plannedSetCounts: [String: Int]
     var currentExerciseIndex = 0
     var now: Date
     var finishedAt: Date?
@@ -58,7 +60,9 @@ final class WorkoutSessionViewModel {
         completionService: WorkoutCompletionProcessing? = nil,
         rewardService: WorkoutRewardReading? = nil
     ) {
-        plan = .sample(for: routineID)
+        let samplePlan = WorkoutSessionPlan.sample(for: routineID)
+        plan = samplePlan
+        plannedSetCounts = Self.setCounts(of: samplePlan)
         self.startedAt = startsImmediately ? startedAt : nil
         now = startedAt
         self.historyStore = historyStore ?? HistoryStore()
@@ -88,6 +92,7 @@ final class WorkoutSessionViewModel {
         rewardService: WorkoutRewardReading? = nil
     ) {
         self.plan = plan
+        plannedSetCounts = Self.setCounts(of: plan)
         self.startedAt = startsImmediately ? startedAt : nil
         now = startedAt
         self.historyStore = historyStore ?? HistoryStore()
@@ -178,18 +183,14 @@ final class WorkoutSessionViewModel {
     }
 
     func addSet(to exerciseIndex: Int) {
-        guard hasStarted,
-              !isPaused,
-              !isFinished,
-              !isSubmittingWorkoutAction,
-              pendingSetSubmission == nil,
-              plan.exercises.indices.contains(exerciseIndex) else { return }
-        let lastSet = plan.exercises[exerciseIndex].sets.last
-        let newSet = WorkoutSessionSet(
-            weightKilograms: lastSet?.weightKilograms ?? 0,
-            repetitions: lastSet?.repetitions ?? 10
-        )
-        plan.exercises[exerciseIndex].sets.append(newSet)
+        guard canAddSet(to: exerciseIndex),
+              plan.exercises[exerciseIndex].appendSetCopyingLast() else { return }
+        notice = nil
+    }
+
+    func removeSet(from exerciseIndex: Int) {
+        guard canEditSetCount(of: exerciseIndex),
+              plan.exercises[exerciseIndex].removeLastPendingSet() else { return }
         notice = nil
     }
 
