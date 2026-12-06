@@ -12,7 +12,7 @@ final class RoutineViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.routines.contains(where: \.isEmpty))
         viewModel.mode = .mine
         XCTAssertEqual(viewModel.routines, store.routines)
-        XCTAssertTrue(viewModel.routines.contains(where: \.isEmpty))
+        XCTAssertFalse(viewModel.routines.contains(where: \.isEmpty))
     }
 
     @MainActor

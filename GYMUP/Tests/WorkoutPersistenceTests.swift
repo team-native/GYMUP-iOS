@@ -38,6 +38,24 @@ final class WorkoutPersistenceTests: XCTestCase {
         XCTAssertEqual(HistoryStore(defaults: defaults).records, [record])
     }
 
+    func testLegacyEmptySampleRoutineIsRemovedButUserEmptyRoutineStays() throws {
+        let suite = "legacy-empty-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let legacySample = RoutinePlan(id: "empty", name: "", title: "빈 루틴", exerciseCount: 0,
+                                       durationMinutes: 0, lastPerformed: "", coverAssetName: "", isRecommended: false)
+        let userEmpty = RoutinePlan(id: "my-routine", name: "MY", title: "내 루틴", exerciseCount: 0,
+                                    durationMinutes: 0, lastPerformed: "", coverAssetName: "", isRecommended: false)
+        let stored = RoutinePlan.samples + [legacySample, userEmpty]
+        defaults.set(try JSONEncoder().encode(stored), forKey: "routine.plans.v1")
+
+        let routineIDs = RoutineStore(defaults: defaults).routines.map(\.id)
+
+        XCTAssertFalse(routineIDs.contains("empty"))
+        XCTAssertTrue(routineIDs.contains("my-routine"))
+        XCTAssertFalse(RoutinePlan.samples.contains { $0.isEmpty })
+    }
+
     func testCorruptStoredDataUsesSafeInitialState() throws {
         let suite = "corrupt-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
