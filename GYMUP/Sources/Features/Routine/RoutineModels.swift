@@ -59,9 +59,7 @@ struct RoutinePlan: Identifiable, Hashable, Codable {
         RoutinePlan(id: "lower-b", name: "LOWER B", title: "하체 B", exerciseCount: 5,
                     durationMinutes: 60, lastPerformed: "5일 전", coverAssetName: "R1RoutineLower", isRecommended: false),
         RoutinePlan(id: "back-c", name: "BACK C", title: "등 · 이두 C", exerciseCount: 6,
-                    durationMinutes: 50, lastPerformed: "1주 전", coverAssetName: "R1RoutineBack", isRecommended: false),
-        RoutinePlan(id: "empty", name: "", title: "빈 루틴", exerciseCount: 0,
-                    durationMinutes: 0, lastPerformed: "", coverAssetName: "", isRecommended: false)
+                    durationMinutes: 50, lastPerformed: "1주 전", coverAssetName: "R1RoutineBack", isRecommended: false)
         ]
         for index in plans.indices {
             switch plans[index].id {
@@ -93,8 +91,14 @@ final class RoutineStore {
 
     init(defaults: UserDefaults? = nil) {
         self.defaults = defaults
-        routines = defaults?.data(forKey: storageKey)
-            .flatMap { try? JSONDecoder().decode([RoutinePlan].self, from: $0) } ?? RoutinePlan.samples
+        let stored = defaults?.data(forKey: storageKey)
+            .flatMap { try? JSONDecoder().decode([RoutinePlan].self, from: $0) }
+        routines = stored.map(Self.removingLegacyEmptySample) ?? RoutinePlan.samples
+    }
+
+    /// 예전 버전이 샘플로 넣어 둔 운동 없는 '빈 루틴'(id: empty)을 지운다. 사용자가 만든 빈 루틴은 남긴다.
+    static func removingLegacyEmptySample(from routines: [RoutinePlan]) -> [RoutinePlan] {
+        routines.filter { !($0.id == "empty" && $0.isEmpty) }
     }
 
     private func persist() {
