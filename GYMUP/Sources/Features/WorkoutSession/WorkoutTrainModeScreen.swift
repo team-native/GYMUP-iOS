@@ -125,7 +125,8 @@ struct WorkoutTrainModeScreen: View {
     }
 
     private var exerciseProgress: some View {
-        let activeProgressIndex = min(exerciseIndex + 1, max(totalExerciseCount - 1, 0))
+        // 지금 하는 운동 칸을 강조하고, 끝낸 운동 칸만 채운다.
+        let activeProgressIndex = min(exerciseIndex, max(totalExerciseCount - 1, 0))
         return HStack(spacing: 4) {
             ForEach(0..<max(totalExerciseCount, 1), id: \.self) { index in
                 Capsule()
