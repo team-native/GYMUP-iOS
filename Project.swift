@@ -105,6 +105,7 @@ let project = Project(
             sources: [
                 "GYMUPWidgetExtension/Sources/**",
                 "GYMUP/Sources/Features/WorkoutSession/WorkoutRestActivityAttributes.swift",
+                "GYMUP/Sources/Features/WorkoutSession/WorkoutRestTimerIntent.swift",
             ],
             resources: [.folderReference(path: "GYMUP/Resources/Fonts")],
             dependencies: []

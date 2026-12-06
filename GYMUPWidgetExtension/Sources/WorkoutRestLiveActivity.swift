@@ -62,7 +62,7 @@ private struct WorkoutRestLockScreenView: View {
     let activityID: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("REST · \(state.routineName)")
                     .font(.custom("Archivo-SemiBold", size: 10))
@@ -94,8 +94,12 @@ private struct WorkoutRestLockScreenView: View {
                 }
             }
 
-            ProgressView(timerInterval: state.restStartedAt...state.restEndsAt, countsDown: false)
-                .tint(WorkoutLiveColors.brand)
+            ProgressView(timerInterval: state.restStartedAt...state.restEndsAt, countsDown: false) {
+                EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            }
+            .tint(WorkoutLiveColors.brand)
 
             HStack(spacing: 8) {
                 Button(intent: WorkoutRestTimerIntent(activityID: activityID, shouldSkip: false)) {
@@ -106,6 +110,7 @@ private struct WorkoutRestLockScreenView: View {
                         .frame(height: 34)
                         .background(WorkoutLiveColors.elevated, in: Capsule())
                 }
+                .buttonStyle(.plain)
                 .disabled(state.restDurationSeconds >= 600)
                 Button(intent: WorkoutRestTimerIntent(activityID: activityID, shouldSkip: true)) {
                     Text("건너뛰기")
@@ -115,49 +120,11 @@ private struct WorkoutRestLockScreenView: View {
                         .frame(height: 34)
                         .overlay(Capsule().strokeBorder(WorkoutLiveColors.border, lineWidth: 1.5))
                 }
+                .buttonStyle(.plain)
             }
         }
-        .padding(18)
+        .padding(16)
         .background(WorkoutLiveColors.canvas.opacity(0.94), in: RoundedRectangle(cornerRadius: 24))
-    }
-}
-
-private struct WorkoutRestTimerIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "운동 휴식 타이머 조정"
-    static var openAppWhenRun = false
-
-    @Parameter(title: "활동 식별자") var activityID: String
-    @Parameter(title: "휴식 건너뛰기") var shouldSkip: Bool
-
-    init() {
-        activityID = ""
-        shouldSkip = false
-    }
-
-    init(activityID: String, shouldSkip: Bool) {
-        self.activityID = activityID
-        self.shouldSkip = shouldSkip
-    }
-
-    func perform() async throws -> some IntentResult {
-        guard let activity = Activity<WorkoutRestActivityAttributes>.activities.first(
-            where: { $0.attributes.sessionID == activityID }
-        ) else { return .result() }
-
-        var state = activity.content.state
-        if shouldSkip {
-            state.restEndsAt = .now
-            state.isSkipped = true
-            await activity.update(ActivityContent(state: state, staleDate: .now))
-        } else {
-            let updatedDuration = min(state.restDurationSeconds + 15, 600)
-            let addedSeconds = updatedDuration - state.restDurationSeconds
-            guard addedSeconds > 0 else { return .result() }
-            state.restEndsAt = state.restEndsAt.addingTimeInterval(TimeInterval(addedSeconds))
-            state.restDurationSeconds = updatedDuration
-            await activity.update(ActivityContent(state: state, staleDate: state.restEndsAt))
-        }
-        return .result()
     }
 }
 

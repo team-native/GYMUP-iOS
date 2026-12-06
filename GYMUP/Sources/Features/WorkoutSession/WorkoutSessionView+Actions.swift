@@ -26,6 +26,15 @@ extension WorkoutSessionView {
                 }
                 return
             }
+            let extendedSeconds = activityState.restDurationSeconds - viewModel.activeRestDurationSeconds
+            if extendedSeconds > 0, viewModel.isServerManagedRest {
+                // 잠금화면에서 +15초를 누른 경우: 서버 휴식도 같이 늘린 뒤 Live Activity를 서버 기준으로 다시 맞춘다.
+                guard !viewModel.isSubmittingWorkoutAction else { return }
+                let didExtend = await viewModel.requestServerRestExtension(by: extendedSeconds)
+                isShowingServerActionError = !didExtend && viewModel.serverActionErrorMessage != nil
+                syncRestActivity()
+                return
+            }
             viewModel.synchronizeRestTimer(
                 endsAt: activityState.restEndsAt,
                 durationSeconds: activityState.restDurationSeconds,
