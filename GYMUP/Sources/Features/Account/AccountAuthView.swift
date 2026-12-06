@@ -25,6 +25,14 @@ struct AccountAuthView: View {
     private var isRegister: Bool { form.mode == .register }
 
     var body: some View {
+        // GeometryReader는 자식을 왼쪽 위에 고정해 둔다. 키보드가 올라와 바깥 영역이 줄어도 화면이 들썩이지 않는다.
+        GeometryReader { _ in
+            content
+        }
+        .ignoresSafeArea(.keyboard)
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             if isRegister {
                 GymupDetailNavigationBar(title: "회원가입", onBack: { form.mode = .signIn })
@@ -49,12 +57,12 @@ struct AccountAuthView: View {
             .padding(.top, isRegister ? 16 : 66)
             .padding(.bottom, GymupSpacing.xLarge)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            // 스크롤 없이 고정된 화면. 빈 곳을 누르면 키보드를 내린다.
-            .contentShape(Rectangle())
-            .onTapGesture { focusedField = nil }
 
             callToAction
         }
+        // 스크롤 없이 고정된 화면. 입력칸·버튼이 아닌 곳(제목 글자, 여백 포함)을 누르면 키보드를 내린다.
+        // SwiftUI 탭 제스처를 화면에 걸면 입력칸의 탭까지 가로채므로 창 수준의 UIKit 인식기를 쓴다.
+        .background(KeyboardDismissTapInstaller())
         .background(GymupColors.canvas.ignoresSafeArea())
         // 키보드가 올라와도 화면이 밀리지 않게 한다. 마지막 입력칸의 '이동' 키로 바로 제출할 수 있다.
         .ignoresSafeArea(.keyboard)

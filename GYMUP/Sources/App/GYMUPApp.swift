@@ -39,6 +39,8 @@ struct GYMUPApp: App {
                         }
                 } else if account.requiresSignIn {
                     AccountAuthView(account: account)
+                        // 바깥 컨테이너도 키보드 영역을 무시해야 키보드가 올라올 때 화면 전체가 들썩이지 않는다.
+                        .ignoresSafeArea(.keyboard)
                         .transition(.opacity)
                 } else if !hasCompletedOnboarding {
                     OnboardingFlowView(
