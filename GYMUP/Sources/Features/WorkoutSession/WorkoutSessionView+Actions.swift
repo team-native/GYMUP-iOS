@@ -153,6 +153,16 @@ extension WorkoutSessionView {
         }
     }
 
+    func changeCurrentSetCount(adding: Bool) {
+        let exerciseIndex = viewModel.currentExerciseIndex
+        Task {
+            let didChange = adding
+                ? await viewModel.addSet(to: exerciseIndex)
+                : await viewModel.removeSet(from: exerciseIndex)
+            isShowingServerActionError = !didChange && viewModel.serverActionErrorMessage != nil
+        }
+    }
+
     func formattedDuration(_ seconds: Int) -> String {
         String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }

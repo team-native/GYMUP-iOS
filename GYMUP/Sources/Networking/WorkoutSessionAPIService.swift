@@ -312,3 +312,18 @@ extension WorkoutSessionAPIService: ActiveWorkoutRecovering {
 
 extension WorkoutSessionAPIService: WorkoutStarting {}
 extension WorkoutSessionAPIService: WorkoutSessionProgressing {}
+
+extension WorkoutSessionAPIService: WorkoutSetPlanning {
+    func updatePlannedSets(
+        workoutId: String,
+        exerciseId: String,
+        request: UpdateWorkoutPlannedSetsRequest
+    ) async throws -> UpdateWorkoutPlannedSetsResponse {
+        let endpoint = APIEndpoint(
+            method: .patch,
+            path: "/api/v1/workouts/\(workoutId)/exercises/\(exerciseId)/sets",
+            expectedStatusCode: 200
+        )
+        return try await client.send(endpoint, body: request, as: UpdateWorkoutPlannedSetsResponse.self)
+    }
+}

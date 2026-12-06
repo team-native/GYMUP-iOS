@@ -58,7 +58,7 @@ final class WorkoutSessionViewModel {
         completionService: WorkoutCompletionProcessing? = nil,
         rewardService: WorkoutRewardReading? = nil
     ) {
-        plan = .sample(for: routineID)
+        plan = WorkoutSessionPlan.sample(for: routineID)
         self.startedAt = startsImmediately ? startedAt : nil
         now = startedAt
         self.historyStore = historyStore ?? HistoryStore()
@@ -177,20 +177,14 @@ final class WorkoutSessionViewModel {
         notice = nil
     }
 
-    func addSet(to exerciseIndex: Int) {
-        guard hasStarted,
-              !isPaused,
-              !isFinished,
-              !isSubmittingWorkoutAction,
-              pendingSetSubmission == nil,
-              plan.exercises.indices.contains(exerciseIndex) else { return }
-        let lastSet = plan.exercises[exerciseIndex].sets.last
-        let newSet = WorkoutSessionSet(
-            weightKilograms: lastSet?.weightKilograms ?? 0,
-            repetitions: lastSet?.repetitions ?? 10
-        )
-        plan.exercises[exerciseIndex].sets.append(newSet)
-        notice = nil
+    /// `plan`은 이 파일에서만 바꿀 수 있어서, 세트 수 변경의 마지막 반영을 여기서 한다.
+    func applySetCountChange(exerciseIndex: Int, delta: Int) -> Bool {
+        guard plan.exercises.indices.contains(exerciseIndex) else { return false }
+        let didChange = delta > 0
+            ? plan.exercises[exerciseIndex].appendSetCopyingLast()
+            : plan.exercises[exerciseIndex].removeLastPendingSet()
+        if didChange { notice = nil }
+        return didChange
     }
 
     func toggleSetCompletion(exerciseIndex: Int, setIndex: Int, at date: Date? = nil) {

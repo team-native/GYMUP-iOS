@@ -106,6 +106,8 @@ extension WorkoutSessionViewModel {
             return await refreshActiveServerRest(at: Date())
         case .completeWorkout:
             return await finishWorkout()
+        case let .changeSetCount(exerciseIndex, delta):
+            return delta > 0 ? await addSet(to: exerciseIndex) : await removeSet(from: exerciseIndex)
         }
     }
 
@@ -263,6 +265,7 @@ enum FailedWorkoutServerAction: Equatable {
     case extendRest(seconds: Int)
     case refreshRest
     case completeWorkout
+    case changeSetCount(exerciseIndex: Int, delta: Int)
 }
 
 struct PendingWorkoutSetSubmission {
