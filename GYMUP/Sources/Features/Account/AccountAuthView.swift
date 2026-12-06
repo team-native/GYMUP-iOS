@@ -30,31 +30,34 @@ struct AccountAuthView: View {
                 GymupDetailNavigationBar(title: "회원가입", onBack: { form.mode = .signIn })
             }
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    header
-                    if form.failure == .locked {
-                        AccountLockBanner()
-                            .transition(.gymupContent)
-                    }
-                    fields
-                    if case let .message(message) = form.failure {
-                        Text(message)
-                            .font(GymupTypography.uiCaption)
-                            .foregroundStyle(GymupColors.critical)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("account.error")
-                    }
+            VStack(alignment: .leading, spacing: 28) {
+                header
+                if form.failure == .locked {
+                    AccountLockBanner()
+                        .transition(.gymupContent)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, isRegister ? 16 : 66)
-                .padding(.bottom, GymupSpacing.xLarge)
+                fields
+                if case let .message(message) = form.failure {
+                    Text(message)
+                        .font(GymupTypography.uiCaption)
+                        .foregroundStyle(GymupColors.critical)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("account.error")
+                }
             }
-            .scrollDismissesKeyboard(.interactively)
+            .padding(.horizontal, 20)
+            .padding(.top, isRegister ? 16 : 66)
+            .padding(.bottom, GymupSpacing.xLarge)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            // 스크롤 없이 고정된 화면. 빈 곳을 누르면 키보드를 내린다.
+            .contentShape(Rectangle())
+            .onTapGesture { focusedField = nil }
 
             callToAction
         }
         .background(GymupColors.canvas.ignoresSafeArea())
+        // 키보드가 올라와도 화면이 밀리지 않게 한다. 마지막 입력칸의 '이동' 키로 바로 제출할 수 있다.
+        .ignoresSafeArea(.keyboard)
         .animation(GymupMotion.standard, value: form.mode)
         .animation(GymupMotion.standard, value: form.failure)
         .onChange(of: form.failure) { _, failure in
