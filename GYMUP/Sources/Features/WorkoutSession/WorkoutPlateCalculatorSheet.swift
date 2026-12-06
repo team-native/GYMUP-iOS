@@ -2,11 +2,14 @@ import SwiftUI
 
 struct WorkoutPlateCalculatorSheet: View {
     let target: Double
+    /// 원판을 바꿔 만든 총중량을 다음 세트 무게로 적용한다. nil이면 적용 버튼을 숨긴다.
+    var onApply: ((Double) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: WorkoutPlateCalculatorViewModel
 
-    init(target: Double) {
+    init(target: Double, onApply: ((Double) -> Void)? = nil) {
         self.target = target
+        self.onApply = onApply
         let service: WorkoutPlateCalculating? = AppNetworking.makePlateCalculatorService()
         _viewModel = State(initialValue: WorkoutPlateCalculatorViewModel(target: target, service: service))
     }
@@ -27,18 +30,35 @@ struct WorkoutPlateCalculatorSheet: View {
                     Text("KG 목표").font(GymupTypography.uiStrong).foregroundStyle(GymupColors.secondaryText)
                 }
                 Image("W10Equipment")
-                    .resizable().scaledToFit().frame(maxWidth: 320).frame(height: 180)
+                    .resizable().scaledToFit().frame(maxWidth: 320).frame(height: 120)
                     .frame(maxWidth: .infinity).accessibilityHidden(true)
                 row("바", "20 kg")
-                row("양쪽 각각", plateDescription)
-                if let response = viewModel.response {
-                    row("실제 총중량", "\(weight(response.actualWeight)) kg")
-                    if !response.achievable {
+                if !viewModel.hasEditedPlates {
+                    row("추천 조합 (한쪽)", plateDescription)
+                    if let response = viewModel.response, !response.achievable {
                         row("목표보다 부족", "\(weight(response.remainder)) kg")
                     }
                 }
-                row("사용 가능 원판", "25 · 20 · 15 · 10 · 5 · 2.5 · 1.25")
+                WorkoutPlateEditor(viewModel: viewModel)
+                totalRow
                 calculationFeedback
+                if let onApply {
+                    Button {
+                        onApply(viewModel.editedTotal)
+                        GymupHaptics.play(.selection)
+                        dismiss()
+                    } label: {
+                        Text("이 무게로 적용 · \(weight(viewModel.editedTotal)) kg")
+                            .font(GymupTypography.sectionTitle)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity).frame(height: 50)
+                            .background(GymupColors.accent, in: Capsule())
+                    }
+                    .buttonStyle(.gymupPressable)
+                    .disabled(abs(viewModel.editedTotal - target) < 0.001)
+                    .opacity(abs(viewModel.editedTotal - target) < 0.001 ? 0.4 : 1)
+                    .accessibilityIdentifier("workout.plate.apply")
+                }
                 Button("닫기") { dismiss() }
                     .font(GymupTypography.sectionTitle)
                     .foregroundStyle(GymupColors.primaryText)
@@ -50,10 +70,32 @@ struct WorkoutPlateCalculatorSheet: View {
             .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 24)
         }
         .background(GymupColors.surface.ignoresSafeArea())
-        .presentationDetents([.height(555)])
+        .presentationDetents([.large])
         .presentationCornerRadius(28)
         .presentationDragIndicator(.visible)
         .task { await viewModel.calculateIfAvailable() }
+    }
+
+    /// 지금 끼운 원판 기준 총중량과 목표와의 차이.
+    private var totalRow: some View {
+        let difference = viewModel.editedTotal - target
+        let differenceText = abs(difference) < 0.001
+            ? "목표와 같음"
+            : "목표 대비 \(difference > 0 ? "+" : "−")\(weight(abs(difference))) kg"
+        return HStack(alignment: .firstTextBaseline) {
+            Text("총중량").font(GymupTypography.uiMedium).foregroundStyle(GymupColors.secondaryText)
+            Spacer(minLength: 10)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(weight(viewModel.editedTotal)) kg")
+                    .font(GymupTypography.display)
+                    .contentTransition(.numericText())
+                    .accessibilityIdentifier("workout.plate.total")
+                Text(differenceText)
+                    .font(GymupTypography.uiCaption)
+                    .foregroundStyle(abs(difference) < 0.001 ? GymupColors.tertiaryText : GymupColors.brandText)
+            }
+        }
+        .padding(.vertical, 12)
     }
 
     private var plateDescription: String {

@@ -16,15 +16,47 @@ final class WorkoutPlateCalculatorViewModel {
     private let request: PlateCalculatorRequest?
     private var didAttemptCalculation = false
 
-    private(set) var response: PlateCalculatorResponse?
+    private(set) var response: PlateCalculatorResponse? {
+        didSet { if !hasEditedPlates { plateCounts = Self.counts(from: response) } }
+    }
     private(set) var isCalculating = false
     private(set) var serverErrorMessage: String?
+    /// 한쪽에 끼우는 원판 종류별 개수. 처음엔 계산 결과를 따르고, 사용자가 +/−로 바꿀 수 있다.
+    private(set) var plateCounts: [Double: Int] = [:]
+    private(set) var hasEditedPlates = false
+
+    static let maximumPlatesPerKind = 10
 
     init(target: Double, service: WorkoutPlateCalculating?) {
         self.target = target
         self.service = service
         request = Self.makeRequest(target: target)
         response = Self.localResponse(target: target)
+        plateCounts = Self.counts(from: response)
+    }
+
+    /// 지금 끼운 원판 기준 총중량(바 + 양쪽 원판).
+    var editedTotal: Double {
+        WorkoutPlateCalculator.barWeight + 2 * plateCounts.reduce(0) { $0 + $1.key * Double($1.value) }
+    }
+
+    func count(of plate: Double) -> Int { plateCounts[plate, default: 0] }
+
+    func canAdjust(_ plate: Double, by delta: Int) -> Bool {
+        let next = count(of: plate) + delta
+        guard next >= 0, next <= Self.maximumPlatesPerKind else { return false }
+        return editedTotal + 2 * plate * Double(delta) <= 999
+    }
+
+    /// 원판을 한쪽에 하나 더 끼우거나 뺀다. 양쪽에 같이 적용되므로 총중량은 원판 무게의 두 배만큼 바뀐다.
+    func adjust(_ plate: Double, by delta: Int) {
+        guard canAdjust(plate, by: delta) else { return }
+        hasEditedPlates = true
+        plateCounts[plate] = count(of: plate) + delta
+    }
+
+    private static func counts(from response: PlateCalculatorResponse?) -> [Double: Int] {
+        Dictionary(response?.eachSide.map { ($0.weight, $0.count) } ?? [], uniquingKeysWith: +)
     }
 
     var isValidTarget: Bool { request != nil }

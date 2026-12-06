@@ -40,7 +40,14 @@ extension WorkoutSessionView {
                     nextSetPreview: viewModel.nextSetPreview,
                     nextSetPreviewError: viewModel.nextSetPreviewError,
                     isLoadingNextSetPreview: viewModel.isLoadingNextSetPreview,
-                    onRetryNextSetPreview: { Task { await viewModel.loadNextSetPreview() } }
+                    onRetryNextSetPreview: { Task { await viewModel.loadNextSetPreview() } },
+                    onApplyNextSetWeight: { weight in
+                        viewModel.updateWeight(
+                            weight,
+                            exerciseIndex: viewModel.currentExerciseIndex,
+                            setIndex: nextSetIndex
+                        )
+                    }
                 )
             } else if let exercise = viewModel.currentExercise {
                 WorkoutTrainModeScreen(

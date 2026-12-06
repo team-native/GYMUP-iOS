@@ -15,6 +15,8 @@ struct WorkoutSessionRestTimerScreen: View {
     let nextSetPreviewError: String?
     let isLoadingNextSetPreview: Bool
     let onRetryNextSetPreview: () -> Void
+    /// 원판 계산에서 바꾼 총중량을 다음 세트 무게로 적용한다.
+    var onApplyNextSetWeight: ((Double) -> Void)?
     @State private var isPlateCalculatorPresented = false
 
     private var nextSet: WorkoutSessionSet { exercise.sets[nextSetIndex] }
@@ -88,7 +90,7 @@ struct WorkoutSessionRestTimerScreen: View {
             .ignoresSafeArea()
         }
         .sheet(isPresented: $isPlateCalculatorPresented) {
-            WorkoutPlateCalculatorSheet(target: nextSet.weightKilograms)
+            WorkoutPlateCalculatorSheet(target: nextSet.weightKilograms, onApply: onApplyNextSetWeight)
         }
     }
 
@@ -181,8 +183,9 @@ struct WorkoutSessionRestTimerScreen: View {
                         .font(GymupTypography.label)
                         .tracking(0.16)
                         .foregroundStyle(GymupColors.secondaryText)
-                    Text("\((nextSetPreview?.weight ?? nextSet.weightKilograms).formatted(.number.precision(.fractionLength(0...1)))) KG × "
-                         + "\(nextSetPreview?.reps ?? nextSet.repetitions)\(exercise.measure == .seconds ? "초" : "")")
+                    // 실제로 기록되는 값은 앱의 세트 값이다. 원판 계산에서 무게를 바꾸면 바로 보이도록 로컬 값을 쓴다.
+                    Text("\(nextSet.weightKilograms.formatted(.number.precision(.fractionLength(0...1)))) KG × "
+                         + "\(nextSet.repetitions)\(exercise.measure == .seconds ? "초" : "")")
                         .font(GymupTypography.display)
                         .foregroundStyle(GymupColors.primaryText)
                         .lineLimit(1)

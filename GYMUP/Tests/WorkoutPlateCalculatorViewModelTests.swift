@@ -77,6 +77,51 @@ final class WorkoutPlateCalculatorViewModelTests: XCTestCase {
         XCTAssertTrue(service.requests.isEmpty)
         XCTAssertNil(viewModel.serverErrorMessage)
     }
+
+    @MainActor
+    func testAddingPlatesIncreasesTotalByTwiceThePlateWeight() {
+        let viewModel = WorkoutPlateCalculatorViewModel(target: 100, service: nil)
+        XCTAssertEqual(viewModel.editedTotal, 100)
+        XCTAssertEqual(viewModel.count(of: 25), 1)
+
+        viewModel.adjust(2.5, by: 1)
+        viewModel.adjust(2.5, by: 1)
+
+        XCTAssertTrue(viewModel.hasEditedPlates)
+        XCTAssertEqual(viewModel.count(of: 2.5), 2)
+        XCTAssertEqual(viewModel.editedTotal, 110)
+
+        viewModel.adjust(25, by: -1)
+        XCTAssertEqual(viewModel.editedTotal, 60)
+        XCTAssertFalse(viewModel.canAdjust(25, by: -1))
+        viewModel.adjust(25, by: -1)
+        XCTAssertEqual(viewModel.count(of: 25), 0)
+    }
+
+    @MainActor
+    func testEditedPlatesAreKeptWhenServerResponseArrives() async {
+        let serverResponse = PlateCalculatorResponse(
+            achievable: true,
+            eachSide: [PlateWeightCount(weight: 20, count: 2)],
+            actualWeight: 100,
+            remainder: 0
+        )
+        let service = PlateCalculatorServiceStub(outcomes: [.success(serverResponse)])
+        let viewModel = WorkoutPlateCalculatorViewModel(target: 100, service: service)
+        viewModel.adjust(5, by: 1)
+
+        await viewModel.calculateIfAvailable()
+
+        XCTAssertEqual(viewModel.editedTotal, 110)
+        XCTAssertEqual(viewModel.count(of: 20), 0)
+    }
+
+    @MainActor
+    func testTotalCannotExceedMaximumWeight() {
+        let viewModel = WorkoutPlateCalculatorViewModel(target: 990, service: nil)
+        XCTAssertFalse(viewModel.canAdjust(25, by: 1))
+        XCTAssertTrue(viewModel.canAdjust(2.5, by: 1))
+    }
 }
 
 @MainActor
