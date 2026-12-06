@@ -46,7 +46,7 @@ struct RoutineDetailView: View {
                             ForEach(routine.exercises) { exercise in
                                 RoutineExerciseRow(exercise: exercise)
                             }
-                            playlist(routine.linkedPlaylist)
+                            RoutineDetailPlaylistRow(linked: routine.linkedPlaylist, onPlaylist: onPlaylist)
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
@@ -134,36 +134,6 @@ struct RoutineDetailView: View {
                     .background(GymupColors.elevatedSurface, in: Capsule())
             }
         }
-    }
-
-    private func playlist(_ linked: RoutinePlaylistReference?) -> some View {
-        Button(action: onPlaylist) {
-            HStack(spacing: 12) {
-                Image("R2IconMusic").resizable().frame(width: 20, height: 20)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(linked?.playlistName ?? "플레이리스트 연결")
-                        .font(GymupTypography.uiStrong)
-                        .foregroundStyle(linked == nil ? GymupColors.secondaryText : GymupColors.primaryText)
-                        .lineLimit(1)
-                        .frame(minHeight: 21)
-                    Text(linked.map { "\($0.provider.displayName) · 운동 중 바로 재생" } ?? "음악 서비스의 플레이리스트를 연결해요")
-                        .font(GymupTypography.uiCaption)
-                        .foregroundStyle(GymupColors.tertiaryText)
-                        .frame(minHeight: 15)
-                }
-                Spacer()
-                Image("H3IconChevronRight").resizable().frame(width: 18, height: 18)
-            }
-            .padding(.vertical, 14)
-            .contentShape(Rectangle())
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(GymupColors.border).frame(height: 1)
-            }
-        }
-        .buttonStyle(.gymupPressable)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(linked == nil ? "플레이리스트를 연결합니다" : "연결된 플레이리스트를 바꿉니다")
-        .accessibilityIdentifier("routine.detail.playlist")
     }
 
     private var actions: some View {
