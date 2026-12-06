@@ -85,11 +85,11 @@ final class WorkoutSessionViewModelTests: XCTestCase {
     }
 
     @MainActor
-    func testSetValuesCanBeEditedAndNewSetCopiesThePreviousTarget() throws {
+    func testSetValuesCanBeEditedAndNewSetCopiesThePreviousTarget() async throws {
         let viewModel = WorkoutSessionViewModel(routineID: "upper-a")
         viewModel.updateWeight(52.5, exerciseIndex: 0, setIndex: 3)
         viewModel.updateRepetitions(8, exerciseIndex: 0, setIndex: 3)
-        viewModel.addSet(to: 0)
+        await viewModel.addSet(to: 0)
 
         let exercise = try XCTUnwrap(viewModel.plan.exercises.first)
         XCTAssertEqual(exercise.sets.count, 5)

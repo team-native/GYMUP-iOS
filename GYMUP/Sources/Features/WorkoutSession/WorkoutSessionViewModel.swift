@@ -5,8 +5,6 @@ import Observation
 @MainActor
 final class WorkoutSessionViewModel {
     private(set) var plan: WorkoutSessionPlan
-    /// 운동을 시작할 때 서버와 맞춘 운동별 세트 수. 서버는 이보다 많은 세트를 받지 않는다.
-    let plannedSetCounts: [String: Int]
     var currentExerciseIndex = 0
     var now: Date
     var finishedAt: Date?
@@ -60,9 +58,7 @@ final class WorkoutSessionViewModel {
         completionService: WorkoutCompletionProcessing? = nil,
         rewardService: WorkoutRewardReading? = nil
     ) {
-        let samplePlan = WorkoutSessionPlan.sample(for: routineID)
-        plan = samplePlan
-        plannedSetCounts = Self.setCounts(of: samplePlan)
+        plan = WorkoutSessionPlan.sample(for: routineID)
         self.startedAt = startsImmediately ? startedAt : nil
         now = startedAt
         self.historyStore = historyStore ?? HistoryStore()
@@ -92,7 +88,6 @@ final class WorkoutSessionViewModel {
         rewardService: WorkoutRewardReading? = nil
     ) {
         self.plan = plan
-        plannedSetCounts = Self.setCounts(of: plan)
         self.startedAt = startsImmediately ? startedAt : nil
         now = startedAt
         self.historyStore = historyStore ?? HistoryStore()
@@ -182,16 +177,14 @@ final class WorkoutSessionViewModel {
         notice = nil
     }
 
-    func addSet(to exerciseIndex: Int) {
-        guard canAddSet(to: exerciseIndex),
-              plan.exercises[exerciseIndex].appendSetCopyingLast() else { return }
-        notice = nil
-    }
-
-    func removeSet(from exerciseIndex: Int) {
-        guard canEditSetCount(of: exerciseIndex),
-              plan.exercises[exerciseIndex].removeLastPendingSet() else { return }
-        notice = nil
+    /// `plan`은 이 파일에서만 바꿀 수 있어서, 세트 수 변경의 마지막 반영을 여기서 한다.
+    func applySetCountChange(exerciseIndex: Int, delta: Int) -> Bool {
+        guard plan.exercises.indices.contains(exerciseIndex) else { return false }
+        let didChange = delta > 0
+            ? plan.exercises[exerciseIndex].appendSetCopyingLast()
+            : plan.exercises[exerciseIndex].removeLastPendingSet()
+        if didChange { notice = nil }
+        return didChange
     }
 
     func toggleSetCompletion(exerciseIndex: Int, setIndex: Int, at date: Date? = nil) {

@@ -40,22 +40,73 @@ extension WorkoutSessionViewModel {
             plan.exercises.indices.contains(exerciseIndex)
     }
 
-    /// 서버와 함께 진행하는 운동은 시작 때 정한 세트 수까지만 늘릴 수 있다(뺐던 세트를 되돌리는 용도).
-    /// 서버가 계획 밖의 세트를 `setIndex is outside the planned range`로 거부하기 때문이다.
     func canAddSet(to exerciseIndex: Int) -> Bool {
-        guard canEditSetCount(of: exerciseIndex) else { return false }
-        let exercise = plan.exercises[exerciseIndex]
-        guard exercise.canAddSet else { return false }
-        guard serverWorkoutID != nil else { return true }
-        return exercise.sets.count < plannedSetCounts[exercise.id, default: 0]
-    }
-
-    static func setCounts(of plan: WorkoutSessionPlan) -> [String: Int] {
-        Dictionary(plan.exercises.map { ($0.id, $0.sets.count) }, uniquingKeysWith: max)
+        canEditSetCount(of: exerciseIndex) && plan.exercises[exerciseIndex].canAddSet
     }
 
     func canRemoveSet(from exerciseIndex: Int) -> Bool {
         canEditSetCount(of: exerciseIndex) && plan.exercises[exerciseIndex].canRemoveSet
+    }
+
+    /// 마지막 세트의 무게·횟수를 복사해 세트를 하나 늘린다. 서버 운동이면 서버 계획을 먼저 바꾼다.
+    @discardableResult
+    func addSet(to exerciseIndex: Int) async -> Bool {
+        guard canAddSet(to: exerciseIndex) else { return false }
+        return await changeSetCount(of: exerciseIndex, by: 1)
+    }
+
+    /// 아직 하지 않은 마지막 세트를 뺀다. 서버 운동이면 서버 계획을 먼저 바꾼다.
+    @discardableResult
+    func removeSet(from exerciseIndex: Int) async -> Bool {
+        guard canRemoveSet(from: exerciseIndex) else { return false }
+        return await changeSetCount(of: exerciseIndex, by: -1)
+    }
+
+    private func changeSetCount(of exerciseIndex: Int, by delta: Int) async -> Bool {
+        if let serverWorkoutID, let serverWorkoutVersion {
+            let exercise = plan.exercises[exerciseIndex]
+            let request = UpdateWorkoutPlannedSetsRequest(
+                sets: exercise.sets.count + delta,
+                expectedVersion: serverWorkoutVersion
+            )
+            guard await submitPlannedSets(request, exerciseIndex: exerciseIndex, delta: delta,
+                                          workoutID: serverWorkoutID, exerciseID: exercise.id) else { return false }
+        }
+        return applySetCountChange(exerciseIndex: exerciseIndex, delta: delta)
+    }
+
+    /// 서버가 계획을 바꾼 뒤에만 화면의 세트 수를 바꾼다. 실패하면 오류를 띄우고 그대로 둔다.
+    private func submitPlannedSets(
+        _ request: UpdateWorkoutPlannedSetsRequest,
+        exerciseIndex: Int,
+        delta: Int,
+        workoutID: String,
+        exerciseID: String
+    ) async -> Bool {
+        let action = FailedWorkoutServerAction.changeSetCount(exerciseIndex: exerciseIndex, delta: delta)
+        guard let planner = progressService as? WorkoutSetPlanning else {
+            failServerAction(action, error: APIClientError.invalidBaseURL)
+            return false
+        }
+        isSubmittingWorkoutAction = true
+        clearServerActionError()
+        defer { isSubmittingWorkoutAction = false }
+        do {
+            let response = try await planner.updatePlannedSets(
+                workoutId: workoutID, exerciseId: exerciseID, request: request
+            )
+            guard response.workoutId == workoutID,
+                  response.exerciseId == exerciseID,
+                  response.plannedSets == request.sets,
+                  response.version >= request.expectedVersion else {
+                throw APIClientError.invalidResponse
+            }
+            serverWorkoutVersion = response.version
+            return true
+        } catch {
+            failServerAction(action, error: error)
+            return false
+        }
     }
 }
 

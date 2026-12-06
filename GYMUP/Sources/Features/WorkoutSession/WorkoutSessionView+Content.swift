@@ -95,8 +95,8 @@ extension WorkoutSessionView {
                     setCountActions: WorkoutSetCountActions(
                         canAdd: viewModel.canAddSet(to: viewModel.currentExerciseIndex),
                         canRemove: viewModel.canRemoveSet(from: viewModel.currentExerciseIndex),
-                        onAdd: { viewModel.addSet(to: viewModel.currentExerciseIndex) },
-                        onRemove: { viewModel.removeSet(from: viewModel.currentExerciseIndex) }
+                        onAdd: { changeCurrentSetCount(adding: true) },
+                        onRemove: { changeCurrentSetCount(adding: false) }
                     ),
                     onSetDone: { completeCurrentSet(at: Date()) },
                     onSkipRest: skipCurrentRest,
