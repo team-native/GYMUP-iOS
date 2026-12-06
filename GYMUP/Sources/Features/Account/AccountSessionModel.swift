@@ -44,4 +44,25 @@ final class AccountSessionModel {
         isSignedIn = false
         await session.signOut()
     }
+
+    /// 회원 탈퇴. 성공하면 로그인 화면으로 돌아간다.
+    func deleteAccount() async throws {
+        guard let session else { return }
+        try await session.deleteAccount()
+        isSignedIn = false
+    }
+
+    /// 탈퇴 실패를 사용자에게 보여 줄 문구로 바꾼다.
+    static func deleteAccountFailureMessage(for error: Error) -> String {
+        if error is URLError { return "네트워크 상태를 확인하고 다시 시도해 주세요." }
+        switch error {
+        case AuthSessionError.signedOut:
+            return "로그인이 만료됐어요. 다시 로그인한 뒤 탈퇴해 주세요."
+        case let APIClientError.server(statusCode, _) where statusCode == 404 || statusCode == 405,
+             let APIClientError.unexpectedStatusCode(statusCode) where statusCode == 404 || statusCode == 405:
+            return "아직 회원 탈퇴를 처리할 수 없어요. 잠시 후 다시 시도해 주세요."
+        default:
+            return "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요."
+        }
+    }
 }

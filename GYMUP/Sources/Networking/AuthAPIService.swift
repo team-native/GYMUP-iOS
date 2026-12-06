@@ -24,6 +24,7 @@ protocol AuthServing: Sendable {
     func login(email: String, password: String) async throws -> AuthTokenPairResponse
     func refresh(refreshToken: String) async throws -> AuthTokenPairResponse
     func logout(refreshToken: String) async throws
+    func deleteAccount(accessToken: String) async throws
 }
 
 /// 이메일·비밀번호 인증 API. 이 요청들은 Bearer 토큰 없이 보낸다.
@@ -66,6 +67,21 @@ struct AuthAPIService: AuthServing, @unchecked Sendable {
         _ = try await client.send(
             Self.endpoint("/api/v1/auth/logout", expectedStatusCode: 204),
             body: AuthRefreshRequest(refreshToken: refreshToken),
+            as: EmptyResponse.self
+        )
+    }
+
+    /// 회원 탈퇴. 이 서비스는 토큰 제공자가 없으므로 access token을 직접 헤더에 싣는다.
+    /// 서버 API가 아직 확정되지 않아 `DELETE /api/v1/users/me`(204)를 가정한다.
+    func deleteAccount(accessToken: String) async throws {
+        _ = try await client.send(
+            APIEndpoint(
+                method: .delete,
+                path: "/api/v1/users/me",
+                headers: ["Authorization": "Bearer \(accessToken)"],
+                requiresBearerToken: false,
+                expectedStatusCode: 204
+            ),
             as: EmptyResponse.self
         )
     }

@@ -44,6 +44,24 @@ final class AuthAPIServiceTests: NetworkingTestCase {
         XCTAssertEqual(captured?.url?.path, "/api/v1/auth/logout")
     }
 
+    func testDeleteAccountSendsDeleteWithAccessToken() async throws {
+        var captured: URLRequest?
+        StubURLProtocol.install { request in
+            captured = request
+            let response = try XCTUnwrap(
+                HTTPURLResponse(url: try XCTUnwrap(request.url), statusCode: 204, httpVersion: nil, headerFields: nil)
+            )
+            return (response, Data())
+        }
+        let service = AuthAPIService(client: try makeClient(token: nil))
+
+        try await service.deleteAccount(accessToken: "access-1")
+
+        XCTAssertEqual(captured?.httpMethod, "DELETE")
+        XCTAssertEqual(captured?.url?.path, "/api/v1/users/me")
+        XCTAssertEqual(captured?.value(forHTTPHeaderField: "Authorization"), "Bearer access-1")
+    }
+
     func testUnauthorizedRequestRefreshesOnceAndRetriesWithNewToken() async throws {
         var authorizations: [String?] = []
         StubURLProtocol.install { request in
