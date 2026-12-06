@@ -142,6 +142,9 @@ struct WorkoutTrainModeScreen: View {
         return GymupColors.overlay
     }
 
+    /// 종료 버튼과 음악 버튼 자리를 같은 폭으로 잡아 제목·운동 시간이 화면 가운데에 오게 한다.
+    private static let headerSideWidth: CGFloat = 84
+
     private var navigationHeader: some View {
         HStack {
             Button(action: onQuit) {
@@ -154,6 +157,7 @@ struct WorkoutTrainModeScreen: View {
             .buttonStyle(.gymupPressable)
             .accessibilityLabel("운동 종료 확인")
             .accessibilityIdentifier("workout.quit")
+            .frame(width: Self.headerSideWidth, alignment: .leading)
 
             Spacer()
 
@@ -170,16 +174,8 @@ struct WorkoutTrainModeScreen: View {
 
             Spacer()
 
-            Button(action: onMusic) {
-                Image("R2IconMusic")
-                    .resizable()
-                    .frame(width: 20, height: 20)
-                    .frame(width: 40, height: 40)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.gymupPressable)
-            .accessibilityLabel("플레이리스트")
-            .accessibilityIdentifier("workout.playlist")
+            WorkoutMusicButton(action: onMusic)
+                .frame(width: Self.headerSideWidth, alignment: .trailing)
         }
         .padding(.horizontal, 8)
         .frame(height: 48)
