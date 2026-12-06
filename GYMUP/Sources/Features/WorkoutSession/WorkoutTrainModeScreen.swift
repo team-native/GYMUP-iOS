@@ -19,6 +19,7 @@ struct WorkoutTrainModeScreen: View {
     let onAdjustWeight: (Double) -> Void
     let onInputWeight: () -> Void
     let onAdjustRepetitions: (Int) -> Void
+    let setCountActions: WorkoutSetCountActions
     let onSetDone: () -> Void
     let onSkipRest: () -> Void
     let onNextExercise: () -> Void
@@ -52,7 +53,8 @@ struct WorkoutTrainModeScreen: View {
                         canToggleSet: canToggleSet,
                         onAdjustWeight: onAdjustWeight,
                         onInputWeight: onInputWeight,
-                        onAdjustRepetitions: onAdjustRepetitions
+                        onAdjustRepetitions: onAdjustRepetitions,
+                        setCountActions: setCountActions
                     )
                     if isResting {
                         WorkoutSessionRestCard(

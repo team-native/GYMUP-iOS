@@ -92,6 +92,12 @@ extension WorkoutSessionView {
                         isShowingWeightInput = weightInputSetIndex != nil
                     },
                     onAdjustRepetitions: viewModel.adjustCurrentRepetitions,
+                    setCountActions: WorkoutSetCountActions(
+                        canAdd: viewModel.canAddSet(to: viewModel.currentExerciseIndex),
+                        canRemove: viewModel.canRemoveSet(from: viewModel.currentExerciseIndex),
+                        onAdd: { viewModel.addSet(to: viewModel.currentExerciseIndex) },
+                        onRemove: { viewModel.removeSet(from: viewModel.currentExerciseIndex) }
+                    ),
                     onSetDone: { completeCurrentSet(at: Date()) },
                     onSkipRest: skipCurrentRest,
                     onNextExercise: advanceToNextExercise,
