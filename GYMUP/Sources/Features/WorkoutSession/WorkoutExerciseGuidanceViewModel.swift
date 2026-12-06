@@ -79,11 +79,22 @@ final class WorkoutExerciseGuidanceViewModel {
             exerciseGuideErrors.removeValue(forKey: exerciseID)
         } catch {
             guard !Task.isCancelled else { return }
+            // 서버에 이 운동의 가이드가 없는 것은 오류가 아니다. 앱에 들어 있는 기본 가이드를 그대로 보여 준다.
+            if Self.isGuideNotFound(error) {
+                exerciseGuideErrors.removeValue(forKey: exerciseID)
+                return
+            }
             exerciseGuideErrors[exerciseID] = Self.errorMessage(
                 for: error,
                 fallback: "자세 가이드를 불러오지 못했어요."
             )
         }
+    }
+
+    private static func isGuideNotFound(_ error: Error) -> Bool {
+        guard let apiError = error as? APIClientError,
+              case let .server(statusCode, detail) = apiError else { return false }
+        return statusCode == 404 || detail.code == "GUIDE_NOT_FOUND"
     }
 
     private static func errorMessage(for error: Error, fallback: String) -> String {

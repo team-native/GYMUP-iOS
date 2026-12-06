@@ -108,6 +108,22 @@ final class WorkoutSessionGuidanceAPITests: XCTestCase {
     }
 
     @MainActor
+    func testMissingServerGuideIsNotShownAsError() async throws {
+        let service = MockExerciseGuidanceService()
+        service.nextGuideError = APIClientError.server(
+            statusCode: 404,
+            detail: ServerErrorDetail(code: "GUIDE_NOT_FOUND", message: "No guide is configured for this exercise")
+        )
+        let viewModel = makeViewModel(service: service)
+
+        await viewModel.exerciseGuidance.loadExerciseGuide(for: "bench-press", in: viewModel.plan)
+
+        XCTAssertNil(viewModel.exerciseGuidance.exerciseGuide(for: "bench-press"))
+        XCTAssertNil(viewModel.exerciseGuidance.exerciseGuideError(for: "bench-press"))
+        XCTAssertFalse(try XCTUnwrap(viewModel.plan.exercises.first).formSteps.isEmpty)
+    }
+
+    @MainActor
     private func makeViewModel(service: MockExerciseGuidanceService) -> WorkoutSessionViewModel {
         WorkoutSessionViewModel(
             routineID: "upper-a",
