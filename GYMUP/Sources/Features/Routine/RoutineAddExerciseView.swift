@@ -7,7 +7,7 @@ struct RoutineAddExerciseView: View {
 
     let onClose: () -> Void
 
-    private let categories = ["전체", "가슴", "등", "하체", "어깨"]
+    private let categories = ExerciseCatalog.categories
 
     init(exercises: Binding<[RoutineExercise]>, onClose: @escaping () -> Void) {
         self._exercises = exercises

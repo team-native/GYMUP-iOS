@@ -97,7 +97,8 @@ struct RoutineExerciseSettingsView: View {
         case "fly": "케이블 · 가슴"
         case "dips": "맨몸 · 가슴 하부"
         case "shoulder": "덤벨 · 어깨"
-        default: viewModel.exercise.resistanceTitle
+        default: ExerciseCatalog.entry(for: viewModel.exercise.id)
+            .map { "\($0.equipment) · \($0.muscles.joined(separator: " · "))" } ?? viewModel.exercise.resistanceTitle
         }
     }
 

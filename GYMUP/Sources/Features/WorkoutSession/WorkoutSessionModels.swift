@@ -106,7 +106,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
         case "dumbbell-curl": "DUMBBELL CURL"
         case "hammer-curl": "HAMMER CURL"
         case "face-pull": "FACE PULL"
-        default: name.uppercased()
+        default: ExerciseCatalog.entry(for: lookupKey)?.englishName.uppercased() ?? name.uppercased()
         }
     }
 
@@ -125,7 +125,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
         case "calf-raise": ["종아리"]
         case "dumbbell-curl", "hammer-curl": ["이두", "전완"]
         case "triceps-pushdown": ["삼두"]
-        default: [target]
+        default: ExerciseCatalog.entry(for: lookupKey)?.muscles ?? [target]
         }
     }
 
@@ -134,7 +134,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
         case "incline-press": ["허리를 과하게 띄우기", "반동으로 튕겨 올리기"]
         case "bench-press": ["엉덩이를 벤치에서 들기", "바를 튕겨 올리기"]
         case "squat": ["무릎이 안쪽으로 모이기", "발뒤꿈치가 뜨기"]
-        default: ["반동으로 동작하기", "관절을 과하게 잠그기"]
+        default: ExerciseCatalog.entry(for: lookupKey)?.mistakes ?? ["반동으로 동작하기", "관절을 과하게 잠그기"]
         }
     }
 
@@ -395,6 +395,6 @@ private enum WorkoutSessionGuidanceLibrary {
     ]
 
     static func guidance(for exerciseID: String) -> WorkoutSessionGuidance {
-        byExercise[exerciseID] ?? fallback
+        byExercise[exerciseID] ?? ExerciseCatalog.entry(for: exerciseID).map { .init(steps: $0.steps, beginnerTip: $0.tip) } ?? fallback
     }
 }
