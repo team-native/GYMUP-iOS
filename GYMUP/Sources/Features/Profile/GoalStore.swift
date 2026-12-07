@@ -47,7 +47,26 @@ final class GoalStore {
         defaults.set(goal.workoutsPerWeek, forKey: "onboarding.frequency")
         defaults.set(goal.durationWeeks, forKey: "onboarding.weeks")
         defaults.set(ISO8601DateFormatter().string(from: now), forKey: "onboarding.goal.startedAt")
+        fillMissingOnboardingValues(for: goal.type)
         revision += 1
+    }
+
+    /// 이 기기에서 온보딩을 거치지 않은 계정(다른 기기에서 가입 등)은 운동 목적 값이 없어
+    /// 목표를 만들어도 `settings`가 nil로 남는다. 비어 있는 값만 목표 유형에 맞는 기본값으로 채운다.
+    private func fillMissingOnboardingValues(for type: ProfileGoalType) {
+        let purposes = defaults.string(forKey: "onboarding.purposes") ?? ""
+        if purposes.split(separator: ",").isEmpty {
+            let defaultPurpose = switch type {
+            case .body: "체지방 감량"
+            case .strength: "근력 향상"
+            case .consistency: "체력 · 건강"
+            }
+            defaults.set(defaultPurpose, forKey: "onboarding.purposes")
+        }
+        if !(0...3).contains(defaults.integer(forKey: "onboarding.experience")) {
+            defaults.set(0, forKey: "onboarding.experience")
+        }
+        defaults.set(true, forKey: "onboarding.completed")
     }
 
     func completeActiveGoal(

@@ -24,9 +24,38 @@ struct ProfileLevelCard: View {
     let profile: ProfileSummary
     let level: Int?
     let action: () -> Void
+    /// 목표가 없을 때 카드 아래 '목표 설정하기' 버튼을 누르면 호출한다.
+    var onSetGoal: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        VStack(spacing: 0) {
+            levelButton
+            if !profile.hasGoal, let onSetGoal {
+                Button(action: onSetGoal) {
+                    HStack(spacing: GymupSpacing.small) {
+                        Image(systemName: "target")
+                            .font(.system(size: 15, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text("목표 설정하기")
+                            .font(ProfileTypography.action)
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(GymupColors.accent, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.gymupPressable)
+                .padding(.horizontal, GymupSpacing.large)
+                .padding(.bottom, GymupSpacing.large)
+                .accessibilityHint("새 운동 목표를 만듭니다")
+                .accessibilityIdentifier("profile.setGoal")
+            }
+        }
+        .background(ProfileOverviewColors.surface, in: RoundedRectangle(cornerRadius: GymupRadius.large))
+    }
+
+    private var levelButton: some View {
         Button(action: action) {
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
@@ -50,7 +79,6 @@ struct ProfileLevelCard: View {
             .padding(.horizontal, GymupSpacing.large)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-            .background(ProfileOverviewColors.surface, in: RoundedRectangle(cornerRadius: GymupRadius.large))
             .contentShape(Rectangle())
         }
         .buttonStyle(.gymupPressable)
@@ -59,9 +87,8 @@ struct ProfileLevelCard: View {
     }
 
     private var equipmentImage: some View {
-        Image("H2EquipmentHeavy")
-            .resizable()
-            .scaledToFit()
+        // 홈 카드와 같은 단계별 바벨. EMPTY BAR면 빈 바로 보인다.
+        HomeStageBarbell(stageIndex: profile.stageIndex)
             .frame(width: 80, height: 40)
             .frame(width: 96, height: 48)
             .background(ProfileOverviewColors.iconSurface, in: RoundedRectangle(cornerRadius: 12))
@@ -78,7 +105,7 @@ struct ProfileLevelCard: View {
                     .font(ProfileTypography.stage)
                     .foregroundStyle(GymupColors.brandText)
             }
-            Text("\(profile.focus) · 주 \(profile.workoutsPerWeek)회")
+            Text(profile.hasGoal ? "\(profile.focus) · 주 \(profile.workoutsPerWeek)회" : profile.focus)
                 .font(ProfileTypography.settingSubtitle)
                 .foregroundStyle(ProfileOverviewColors.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
