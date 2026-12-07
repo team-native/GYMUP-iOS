@@ -36,7 +36,7 @@ final class WeeklyStreakViewModel {
             response = try await service.fetch()
         } catch let error as APIClientError {
             if case let .server(_, detail) = error {
-                errorMessage = detail.message
+                errorMessage = detail.userMessage
             } else {
                 errorMessage = "주간 스트릭을 불러오지 못했어요. 다시 시도해 주세요."
             }

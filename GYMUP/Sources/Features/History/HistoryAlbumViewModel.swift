@@ -87,8 +87,8 @@ final class HistoryAlbumViewModel {
     private static func message(for error: Error) -> String {
         if let apiError = error as? APIClientError,
            case let .server(_, detail) = apiError {
-            return detail.message
+            return detail.userMessage
         }
-        return "서버 사진을 불러오지 못했어요. 다시 시도해 주세요."
+        return "업로드한 사진을 불러오지 못했어요. 다시 시도해 주세요."
     }
 }

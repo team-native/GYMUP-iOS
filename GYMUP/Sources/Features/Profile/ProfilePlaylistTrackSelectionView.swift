@@ -186,7 +186,7 @@ struct ProfilePlaylistTrackSelectionView: View {
             Button(action: save) {
                 HStack(spacing: GymupSpacing.small) {
                     if isSaving { ProgressView().controlSize(.small).tint(.white) }
-                    Text(isSaving ? "서버에 저장 중" : "루틴에 연결")
+                    Text(isSaving ? "저장 중" : "루틴에 연결")
                         .font(ProfileTypography.action)
                 }
                 .foregroundStyle(.white)

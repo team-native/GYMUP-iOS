@@ -85,7 +85,7 @@ final class HistoryServerPhotoDetailViewModel {
     private static func message(for error: Error) -> String {
         if let apiError = error as? APIClientError,
            case let .server(_, detail) = apiError {
-            return detail.message
+            return detail.userMessage
         }
         return "사진을 불러오지 못했어요. 다시 시도해 주세요."
     }
@@ -141,7 +141,7 @@ struct HistoryServerPhotoDetailSheet: View {
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .accessibilityLabel("서버 운동 사진")
+                        .accessibilityLabel("운동 사진")
                 case .failure:
                     retryContent(message: "사진을 불러오지 못했어요.")
                 @unknown default:

@@ -96,7 +96,7 @@ final class HistoryServerWorkoutDetailTests: XCTestCase {
         await viewModel.load()
 
         XCTAssertNil(viewModel.detail)
-        XCTAssertEqual(viewModel.errorMessage, "서버 기록을 불러오지 못했어요. 다시 시도해 주세요.")
+        XCTAssertEqual(viewModel.errorMessage, "운동 기록을 불러오지 못했어요. 다시 시도해 주세요.")
         XCTAssertFalse(viewModel.isLoading)
     }
 

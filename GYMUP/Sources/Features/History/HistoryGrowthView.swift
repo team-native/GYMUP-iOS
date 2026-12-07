@@ -34,7 +34,6 @@ struct HistoryGrowthView: View {
             navigationBar
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 19) {
-                    scopeTag
                     metricPicker
                     if chartAvailability != .empty { featuredMetric }
                     chart
@@ -87,16 +86,6 @@ extension HistoryGrowthView {
         .padding(.horizontal, 8)
         .frame(height: 48)
         .accessibilityElement(children: .contain)
-    }
-
-    private var scopeTag: some View {
-        Text("V2 · MVP 제외")
-            .font(GymupTypography.uiCaption)
-            .foregroundStyle(GymupColors.secondaryText)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(GymupColors.elevatedSurface, in: Capsule())
-            .accessibilityIdentifier("history.growth.scope")
     }
 
     private var metricPicker: some View {

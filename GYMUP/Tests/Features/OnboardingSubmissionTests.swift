@@ -32,7 +32,7 @@ final class OnboardingSubmissionTests: XCTestCase {
         let firstResult = await viewModel.submit(draft: draft)
 
         XCTAssertFalse(firstResult)
-        XCTAssertEqual(viewModel.errorMessage, "Invalid onboarding data.")
+        XCTAssertEqual(viewModel.errorMessage, "입력한 값을 다시 확인해 주세요.")
         XCTAssertFalse(viewModel.isSubmitting)
         XCTAssertTrue(viewModel.canRetry)
 

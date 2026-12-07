@@ -89,7 +89,7 @@ final class HistoryServerWorkoutDetailViewModel {
 
     private func fetch() async {
         guard let service else {
-            errorMessage = "서버 기록을 불러올 수 없어요. 잠시 후 다시 시도해 주세요."
+            errorMessage = "운동 기록을 불러올 수 없어요. 잠시 후 다시 시도해 주세요."
             return
         }
 
@@ -107,9 +107,9 @@ final class HistoryServerWorkoutDetailViewModel {
         } catch {
             if let apiError = error as? APIClientError,
                case let .server(_, detail) = apiError {
-                errorMessage = detail.message
+                errorMessage = detail.userMessage
             } else {
-                errorMessage = "서버 기록을 불러오지 못했어요. 다시 시도해 주세요."
+                errorMessage = "운동 기록을 불러오지 못했어요. 다시 시도해 주세요."
             }
         }
     }

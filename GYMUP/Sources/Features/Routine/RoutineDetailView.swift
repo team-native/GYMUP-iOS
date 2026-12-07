@@ -141,7 +141,7 @@ struct RoutineDetailView: View {
             GymupButton(title: "편집", variant: .elevated, font: GymupTypography.sectionTitle,
                         height: 50, cornerRadius: 999, action: onEdit)
                 .frame(width: 80)
-            GymupButton(title: isStarting ? "서버 저장 중…" : "운동 시작", isEnabled: !isStartDisabled,
+            GymupButton(title: isStarting ? "준비 중…" : "운동 시작", isEnabled: !isStartDisabled,
                         font: GymupTypography.sectionTitle,
                         height: 50, cornerRadius: 999, action: onStart)
         }

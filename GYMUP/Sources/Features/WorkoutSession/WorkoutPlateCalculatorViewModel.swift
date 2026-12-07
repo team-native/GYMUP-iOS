@@ -139,11 +139,11 @@ final class WorkoutPlateCalculatorViewModel {
 
     private static func errorMessage(for error: Error, hasLocalResult: Bool) -> String {
         if case let APIClientError.server(_, detail) = error {
-            return detail.message
+            return detail.userMessage
         }
 
         return hasLocalResult
-            ? "서버 연결에 실패해 기존 계산 결과를 보여드려요."
+            ? "연결이 원활하지 않아 기존 계산 결과를 보여드려요."
             : "계산 결과를 불러오지 못했어요. 다시 시도해 주세요."
     }
 }

@@ -121,7 +121,7 @@ final class HistoryListViewModelTests: XCTestCase {
         await viewModel.refresh()
         await viewModel.refresh()
 
-        XCTAssertEqual(viewModel.errorMessage, "temporary server failure")
+        XCTAssertEqual(viewModel.errorMessage, "서버에 잠시 문제가 있어요. 잠시 후 다시 시도해 주세요.")
         XCTAssertFalse(viewModel.isLoading)
         XCTAssertEqual(viewModel.serverRecords.map(\.id), ["server-before-retry"])
         XCTAssertTrue(viewModel.entries(localRecords: localStore.records).contains {

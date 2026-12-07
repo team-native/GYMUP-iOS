@@ -98,7 +98,7 @@ final class RoutineViewModel {
         requestName: String
     ) -> RoutineServerIDPreparationResult {
         guard !serverRoutineID.isEmpty else {
-            return .failed(message: "서버에서 루틴 ID를 확인하지 못했어요.")
+            return .failed(message: "루틴을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
         }
         guard let currentRoutine = store.routine(id: localRoutineID),
               currentRoutine.name == requestName,
@@ -106,16 +106,16 @@ final class RoutineViewModel {
             return .failed(message: "요청 중 루틴이 변경되었어요. 다시 시도해 주세요.")
         }
         guard store.storeServerRoutineID(serverRoutineID, for: localRoutineID) else {
-            return .failed(message: "서버에서 루틴 ID를 확인하지 못했어요.")
+            return .failed(message: "루틴을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
         }
         return .ready
     }
 
     private func routineCreationFailure(for error: Error) -> RoutineServerIDPreparationResult {
         if case let APIClientError.server(_, detail) = error {
-            return .failed(message: detail.message)
+            return .failed(message: detail.userMessage)
         }
-        return .failed(message: "서버에 루틴을 저장하지 못했어요.")
+        return .failed(message: "루틴을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
     }
 
     func startServerWorkout(
@@ -140,7 +140,7 @@ final class RoutineViewModel {
               let serverRoutineID = currentRoutine.serverRoutineId,
               !serverRoutineID.isEmpty
         else {
-            return .routineSyncFailed(message: "서버에서 루틴 ID를 확인하지 못했어요.")
+            return .routineSyncFailed(message: "루틴을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
         }
         return await startServerWorkout(
             with: serverRoutineID,
@@ -157,7 +157,7 @@ final class RoutineViewModel {
         timeZone: TimeZone
     ) async -> RoutineWorkoutStartResult {
         guard let workoutStarter else {
-            return .workoutStartFailed(message: "서버 운동 시작 기능을 사용할 수 없어요.")
+            return .workoutStartFailed(message: "지금은 운동을 시작할 수 없어요. 잠시 후 다시 시도해 주세요.")
         }
         guard !isPreparingServerRoutineID else {
             return .workoutStartFailed(message: "요청을 처리 중이에요. 잠시 후 다시 시도해 주세요.")
@@ -177,7 +177,7 @@ final class RoutineViewModel {
         } catch let APIClientError.server(statusCode, detail)
                     where statusCode == 409 && detail.code == "ACTIVE_WORKOUT_EXISTS" {
             guard let recoverer = workoutStarter as? ActiveWorkoutRecovering else {
-                return .workoutStartFailed(message: detail.message)
+                return .workoutStartFailed(message: detail.userMessage)
             }
             return await recoverActiveWorkout(
                 with: recoverer,
@@ -187,9 +187,9 @@ final class RoutineViewModel {
                 startedAt: startedAt
             )
         } catch let APIClientError.server(_, detail) {
-            return .workoutStartFailed(message: detail.message)
+            return .workoutStartFailed(message: detail.userMessage)
         } catch {
-            return .workoutStartFailed(message: "서버에 운동을 시작하지 못했어요.")
+            return .workoutStartFailed(message: "운동을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.")
         }
     }
 
@@ -200,7 +200,7 @@ final class RoutineViewModel {
     ) async throws -> RoutineWorkoutStartResult {
         let response = try await workoutStarter.startWorkout(request: request)
         guard !response.workoutId.isEmpty else {
-            return .workoutStartFailed(message: "서버에서 운동 ID를 확인하지 못했어요.")
+            return .workoutStartFailed(message: "운동을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.")
         }
         if let version = response.version, version > 0 {
             startedWorkoutVersions[response.workoutId] = version

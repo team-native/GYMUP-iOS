@@ -70,7 +70,7 @@ extension GrowthView {
             HStack(spacing: GymupSpacing.small) {
                 if avatarViewModel.isLoadingGrowthStage {
                     ProgressView().controlSize(.small).tint(GymupColors.accent)
-                    Text("아바타 단계를 불러오고 있어요.")
+                    Text("성장 단계를 불러오고 있어요.")
                         .font(GymupTypography.uiCaption)
                         .foregroundStyle(GymupColors.secondaryText)
                 }
@@ -88,11 +88,6 @@ extension GrowthView {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("home.growth.avatar-status")
-        } else if let stage = avatarViewModel.growthStage {
-            Text("서버 아바타 단계 · \(stage.stage) · Growth \(stage.minGrowth)–\(stage.maxGrowth)")
-                .font(GymupTypography.uiCaption)
-                .foregroundStyle(GymupColors.secondaryText)
-                .accessibilityIdentifier("home.growth.avatar-stage")
         }
     }
 

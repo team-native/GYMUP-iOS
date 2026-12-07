@@ -171,7 +171,7 @@ struct WorkoutSessionSetTable: View {
             )
             .accessibilityHint(
                 isToggleEnabled ? "" : (
-                    set.isCompleted ? "서버에 기록된 세트는 취소할 수 없어요." : "현재 세트만 완료할 수 있어요."
+                    set.isCompleted ? "이미 기록된 세트는 취소할 수 없어요." : "현재 세트만 완료할 수 있어요."
                 )
             )
             .accessibilityIdentifier("workout.set.\(index + 1).complete")

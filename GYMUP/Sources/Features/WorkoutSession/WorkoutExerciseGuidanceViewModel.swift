@@ -100,7 +100,7 @@ final class WorkoutExerciseGuidanceViewModel {
     private static func errorMessage(for error: Error, fallback: String) -> String {
         if let apiError = error as? APIClientError,
            case let .server(_, detail) = apiError {
-            return detail.message
+            return detail.userMessage
         }
         return fallback
     }

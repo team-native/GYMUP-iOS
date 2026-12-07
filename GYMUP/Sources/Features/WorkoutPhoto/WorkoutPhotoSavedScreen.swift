@@ -32,11 +32,6 @@ struct WorkoutPhotoSavedScreen: View {
             VStack(spacing: 8) {
                 WorkoutCompletionPrimaryButton(title: "완료", action: onClose)
                     .accessibilityIdentifier("workoutPhoto.saved.done")
-
-                Text("Progress Album 보기 · V2")
-                    .font(GymupTypography.caption)
-                    .foregroundStyle(WorkoutCompletionColors.secondaryText)
-                    .accessibilityLabel("Progress Album은 기록 화면 업데이트 후 제공됩니다")
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 20)

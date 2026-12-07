@@ -36,7 +36,7 @@ extension WorkoutSessionView {
                 GymupHaptics.play(.error)
             }
             .alert(
-                isShowingServerActionError ? "서버 요청을 처리하지 못했어요" : "휴식 시간이 끝났어요",
+                isShowingServerActionError ? "저장하지 못했어요" : "휴식 시간이 끝났어요",
                 isPresented: restAlertPresentation
             ) {
                 restAlertActions

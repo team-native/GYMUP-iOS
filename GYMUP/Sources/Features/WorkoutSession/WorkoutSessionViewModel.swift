@@ -297,7 +297,7 @@ extension WorkoutSessionViewModel {
             guard !Task.isCancelled else { return }
             if let clientError = error as? APIClientError,
                case let .server(_, detail) = clientError {
-                previousRecordErrors[exerciseID] = detail.message
+                previousRecordErrors[exerciseID] = detail.userMessage
             } else {
                 previousRecordErrors[exerciseID] = "이전 기록을 불러오지 못했어요."
             }
