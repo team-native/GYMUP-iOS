@@ -20,10 +20,6 @@ struct WorkoutPlateCalculatorSheet: View {
                 HStack {
                     Text("원판 계산").font(GymupTypography.homeTitle)
                     Spacer()
-                    Text("V2").font(GymupTypography.label)
-                        .foregroundStyle(GymupColors.secondaryText)
-                        .padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(GymupColors.elevatedSurface, in: Capsule())
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(weight(target)).font(GymupTypography.routineTitle)
@@ -151,7 +147,7 @@ struct WorkoutPlateCalculatorSheet: View {
                     }
                     .buttonStyle(.gymupPressable)
                     .accessibilityLabel("원판 계산 다시 시도")
-                    .accessibilityHint("같은 목표 중량으로 서버에 다시 요청합니다")
+                    .accessibilityHint("같은 목표 중량으로 다시 계산합니다")
                     .accessibilityIdentifier("workout.plate.retry")
                 }
             }

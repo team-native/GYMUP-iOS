@@ -172,11 +172,6 @@ struct HistoryWorkoutRow: View {
                             .padding(.vertical, 2)
                             .background(GymupColors.accent.opacity(0.12), in: Capsule())
                     }
-                    if isServerSummary {
-                        Text("서버 기록")
-                            .font(GymupTypography.uiCaption)
-                            .foregroundStyle(GymupColors.secondaryText)
-                    }
                     Spacer(minLength: 0)
                     if !isServerSummary {
                         Image(systemName: "chevron.right")

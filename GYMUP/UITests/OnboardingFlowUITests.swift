@@ -123,7 +123,7 @@ final class OnboardingFlowUITests: XCTestCase {
         XCTAssertTrue(errorMessage.waitForExistence(timeout: 5))
         XCTAssertEqual(
             errorMessage.label,
-            "이 빌드에서는 서버 저장이 설정되지 않아 저장되지 않았어요. 로컬에서만 계속할 수 있어요."
+            "지금은 계정에 저장할 수 없어요. 이 기기에서만 계속할 수 있어요."
         )
         XCTAssertFalse(app.buttons["다시 시도"].exists)
         XCTAssertFalse(app.buttons["홈"].exists)
@@ -133,7 +133,7 @@ final class OnboardingFlowUITests: XCTestCase {
         errorScreenshot.lifetime = .keepAlways
         add(errorScreenshot)
 
-        app.buttons["서버 저장 없이 계속"].tap()
+        app.buttons["이 기기에서만 계속"].tap()
         XCTAssertTrue(app.buttons["홈"].waitForExistence(timeout: 5))
     }
 

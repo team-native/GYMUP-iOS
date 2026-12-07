@@ -54,7 +54,7 @@ extension WorkoutSessionViewModel {
     private static func nextSetPreviewMessage(for error: Error) -> String {
         if let apiError = error as? APIClientError,
            case let .server(_, detail) = apiError {
-            return detail.message
+            return detail.userMessage
         }
         return "다음 세트 정보를 불러오지 못했어요."
     }

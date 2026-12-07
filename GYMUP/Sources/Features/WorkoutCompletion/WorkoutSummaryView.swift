@@ -129,7 +129,7 @@ struct WorkoutSummaryView: View {
 
                 if let growthDelta = data.rewardGrowthDelta {
                     HStack(spacing: 8) {
-                        Text("서버 Growth 보상")
+                        Text("Growth 보상")
                             .font(Font.custom("GothicA1-Medium", size: 11, relativeTo: .caption))
                             .foregroundStyle(WorkoutCompletionColors.secondaryText)
                         Spacer(minLength: 8)
@@ -150,7 +150,7 @@ struct WorkoutSummaryView: View {
                 if isLoadingReward {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small).tint(WorkoutCompletionColors.red)
-                        Text("서버 보상 확인 중")
+                        Text("보상 확인 중")
                             .font(Font.custom("GothicA1-Medium", size: 10, relativeTo: .caption))
                             .foregroundStyle(WorkoutCompletionColors.secondaryText)
                     }
@@ -173,7 +173,7 @@ struct WorkoutSummaryView: View {
 
     private var experienceItems: [WorkoutCompletionExperienceItem] {
         if data.experienceBreakdown.isEmpty, data.earnedXP > 0 {
-            let title = data.rewardGrowthDelta == nil ? "운동 완료" : "서버 운동 보상"
+            let title = data.rewardGrowthDelta == nil ? "운동 완료" : "운동 보상"
             return [WorkoutCompletionExperienceItem(title: title, amount: data.earnedXP)]
         }
         return data.experienceBreakdown

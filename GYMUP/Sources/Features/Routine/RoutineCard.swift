@@ -69,7 +69,7 @@ struct RoutineCard: View {
             }
                 .buttonStyle(.gymupPressable)
                 .disabled(isStartDisabled)
-                .accessibilityLabel(isStarting ? "\(routine.title) 서버 저장 중" : "\(routine.title) 운동 시작")
+                .accessibilityLabel(isStarting ? "\(routine.title) 준비 중" : "\(routine.title) 운동 시작")
                 .accessibilityIdentifier("routine.start.\(routine.id)")
                 .padding(.trailing, 24)
                 .padding(.bottom, 24)

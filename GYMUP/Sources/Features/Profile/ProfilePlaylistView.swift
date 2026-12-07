@@ -132,7 +132,7 @@ struct ProfilePlaylistView: View {
     @MainActor
     private func savePlaylist(_ item: PlaylistCatalogItem, for localRoutineID: String) async throws {
         guard let routineService else {
-            throw PlaylistProviderError.notConfigured("플레이리스트 저장 API를 사용할 수 없어요.")
+            throw PlaylistProviderError.notConfigured("지금은 플레이리스트를 저장할 수 없어요.")
         }
         guard let routine = store.routine(id: localRoutineID), !routine.isEmpty else {
             throw PlaylistProviderError.playlistLoadFailed("루틴을 찾을 수 없어요. 다시 선택해 주세요.")
@@ -149,7 +149,7 @@ struct ProfilePlaylistView: View {
 
         guard let serverRoutineID = store.routine(id: localRoutineID)?.serverRoutineId,
               !serverRoutineID.isEmpty else {
-            throw PlaylistProviderError.notConfigured("서버에 루틴을 먼저 저장해야 플레이리스트를 연결할 수 있어요.")
+            throw PlaylistProviderError.notConfigured("루틴을 먼저 저장해야 플레이리스트를 연결할 수 있어요.")
         }
 
         let response = try await routineService.updatePlaylist(

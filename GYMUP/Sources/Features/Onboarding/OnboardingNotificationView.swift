@@ -31,7 +31,7 @@ struct OnboardingNotificationView: View {
                 if canRetry {
                     OnboardingActionButton(title: "다시 시도", disabled: isSubmitting, action: onRetry)
                 }
-                Button("서버 저장 없이 계속", action: onContinueLocally)
+                Button("이 기기에서만 계속", action: onContinueLocally)
                     .font(GymupTypography.uiBold)
                     .foregroundStyle(GymupColors.secondaryText)
                     .frame(height: 44)

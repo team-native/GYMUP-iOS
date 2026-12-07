@@ -78,7 +78,7 @@ struct BarbellCustomizationView: View {
             if avatarViewModel.isLoadingItems {
                 HStack(spacing: GymupSpacing.small) {
                     ProgressView().controlSize(.small).tint(GymupColors.accent)
-                    Text("서버 아이템을 불러오고 있어요.")
+                    Text("아이템을 불러오고 있어요.")
                         .font(GymupTypography.uiCaption)
                         .foregroundStyle(GymupColors.secondaryText)
                 }
@@ -103,7 +103,7 @@ struct BarbellCustomizationView: View {
                 )
                 .accessibilityIdentifier("home.avatar.items.empty")
             } else if let response = avatarViewModel.items {
-                Text("서버에서 아이템 \(response.items.count)개를 불러왔어요. 아이템 정보 형식이 앱 화면에 연결되지 않았어요.")
+                Text("보유 아이템 \(response.items.count)개가 있어요. 곧 여기에서 바벨을 꾸밀 수 있어요.")
                     .font(GymupTypography.uiCaption)
                     .foregroundStyle(GymupColors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

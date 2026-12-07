@@ -48,9 +48,6 @@ private extension HistoryComparisonView {
     func comparisonContent(_ records: (before: WorkoutRecord, after: WorkoutRecord)) -> some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                versionBadge
-                    .padding(.top, 12)
-
                 photoPair(records)
                     .padding(.top, 12)
 
@@ -61,16 +58,6 @@ private extension HistoryComparisonView {
             .padding(.bottom, 28)
         }
         .accessibilityIdentifier("history.comparison.content")
-    }
-
-    var versionBadge: some View {
-        Text("V2 · MVP 제외")
-            .font(GymupTypography.uiCaption)
-            .foregroundStyle(HistoryComparisonPalette.mutedText)
-            .padding(.horizontal, 8)
-            .frame(minHeight: 20)
-            .background(HistoryComparisonPalette.badge, in: Capsule())
-            .accessibilityLabel("V2, MVP 제외")
     }
 
     func photoPair(_ records: (before: WorkoutRecord, after: WorkoutRecord)) -> some View {

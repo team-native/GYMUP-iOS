@@ -36,7 +36,7 @@ final class CurrentWeeklyGoalViewModel {
             response = try await service.fetch(timeZoneIdentifier: TimeZone.current.identifier)
         } catch let error as APIClientError {
             if case let .server(_, detail) = error {
-                errorMessage = detail.message
+                errorMessage = detail.userMessage
             } else {
                 errorMessage = "주간 목표를 불러오지 못했어요. 다시 시도해 주세요."
             }

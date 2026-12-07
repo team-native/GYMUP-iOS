@@ -55,7 +55,6 @@ struct WorkoutSessionRestTimerScreen: View {
                         .padding(.top, 12)
                     }
                     Spacer(minLength: 64)
-                    plateCalculatorHint
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, max(0, 164 - geometry.frame(in: .global).minY))
@@ -205,7 +204,7 @@ struct WorkoutSessionRestTimerScreen: View {
                 Image("H5IconTarget")
                     .resizable()
                     .frame(width: 16, height: 16)
-                Text("원판 계산 보기 · V2")
+                Text("원판 계산 보기")
                     .font(GymupTypography.uiCaption)
                     .foregroundStyle(GymupColors.brandText)
             }
@@ -216,14 +215,6 @@ struct WorkoutSessionRestTimerScreen: View {
         }
         .padding(16)
         .background(GymupColors.surface, in: RoundedRectangle(cornerRadius: 20))
-    }
-
-    private var plateCalculatorHint: some View {
-        Text("잠금화면 · Live Activity 미리보기")
-            .font(GymupTypography.uiCaption)
-            .underline()
-            .foregroundStyle(GymupColors.brandText)
-            .frame(maxWidth: .infinity)
     }
 
     private func timeString(_ seconds: Int) -> String {

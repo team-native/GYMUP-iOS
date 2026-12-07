@@ -75,7 +75,7 @@ final class ActiveGoalProgressViewModel {
 
     private static func message(for error: Error) -> String {
         if case let APIClientError.server(_, detail) = error {
-            return detail.message
+            return detail.userMessage
         }
         return "목표를 완료하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요."
     }

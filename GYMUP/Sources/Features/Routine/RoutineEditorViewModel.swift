@@ -106,16 +106,16 @@ final class RoutineEditorViewModel {
         using service: RoutineExerciseEditing?
     ) async -> RoutineEditorSaveResult {
         guard !serverRoutineID.isEmpty else {
-            return .failed("서버에서 루틴 ID를 확인하지 못했어요. 변경 내용은 유지돼요.")
+            return .failed("루틴을 저장하지 못했어요. 변경 내용은 유지돼요.")
         }
         guard canSyncServerRoutine(serverRoutineID) else {
-            return .failed("루틴의 서버 정보가 바뀌었어요. 화면을 다시 열어 주세요.")
+            return .failed("루틴 정보가 바뀌었어요. 화면을 다시 열어 주세요.")
         }
         guard hasServerChanges else {
             return saveLocally(routineID: routineID, title: title)
         }
         guard let service else {
-            return .failed("서버 연결을 사용할 수 없어요. 변경 내용은 이 화면에 유지돼요.")
+            return .failed("지금은 저장할 수 없어요. 변경 내용은 이 화면에 유지돼요.")
         }
         guard !isSaving else {
             return .failed("저장 요청을 처리 중이에요. 잠시 후 다시 시도해 주세요.")
@@ -127,10 +127,10 @@ final class RoutineEditorViewModel {
         do {
             try await synchronizeServerRoutine(using: service, routineID: serverRoutineID)
             guard serverStateMatchesDraft else {
-                return .failed("서버 저장 내용을 확인하지 못했어요. 변경은 이 화면에 유지돼요. 다시 시도해 주세요.")
+                return .failed("저장됐는지 확인하지 못했어요. 변경은 이 화면에 유지돼요. 다시 시도해 주세요.")
             }
             guard store.routine(id: routineID)?.serverRoutineId == serverRoutineID else {
-                return .failed("루틴 정보가 바뀌어 로컬 저장을 완료하지 못했어요. 다시 열어 확인해 주세요.")
+                return .failed("루틴 정보가 바뀌어 저장을 마치지 못했어요. 다시 열어 확인해 주세요.")
             }
             return saveLocally(routineID: routineID, title: title)
         } catch {
@@ -251,12 +251,12 @@ final class RoutineEditorViewModel {
 
     private static func failureMessage(for error: Error) -> String {
         if case let APIClientError.server(_, detail) = error {
-            return "\(detail.message)\n\n입력한 내용은 이 화면에 유지돼요."
+            return "\(detail.userMessage)\n\n입력한 내용은 이 화면에 유지돼요."
         }
         if error is RoutineEditorSyncError {
-            return "서버 응답을 확인하지 못했어요. 변경 내용은 이 화면에 유지돼요. 다시 시도해 주세요."
+            return "저장됐는지 확인하지 못했어요. 변경 내용은 이 화면에 유지돼요. 다시 시도해 주세요."
         }
-        return "서버에 루틴을 저장하지 못했어요. 입력한 내용은 이 화면에 유지돼요. 다시 시도해 주세요."
+        return "루틴을 저장하지 못했어요. 입력한 내용은 이 화면에 유지돼요. 다시 시도해 주세요."
     }
 }
 

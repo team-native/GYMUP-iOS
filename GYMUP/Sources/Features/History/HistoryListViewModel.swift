@@ -119,7 +119,7 @@ struct HistoryListEntry: Identifiable {
     var accessibilityDescription: String {
         let dateText = HistoryDateText.string(date, format: "M월 d일 EEEE")
         let base = "\(dateText), \(routineName), \(durationMinutes)분, \(setCount)세트"
-        guard let personalRecordCount else { return "\(base), 서버 요약 기록" }
+        guard let personalRecordCount else { return "\(base), 요약 기록" }
         return "\(base), 개인 기록 \(personalRecordCount)개"
     }
 }
@@ -235,7 +235,7 @@ final class HistoryListViewModel {
     private static func message(for error: Error) -> String {
         if let apiError = error as? APIClientError,
            case let .server(_, detail) = apiError {
-            return detail.message
+            return detail.userMessage
         }
         return "운동 기록을 불러오지 못했어요. 다시 시도해 주세요."
     }

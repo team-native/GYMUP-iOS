@@ -50,7 +50,7 @@ struct HistoryAlbumView: View {
                         ProgressView()
                             .tint(GymupColors.accent)
                             .frame(maxWidth: .infinity, minHeight: 80)
-                            .accessibilityLabel("서버 사진 불러오는 중")
+                            .accessibilityLabel("업로드한 사진 불러오는 중")
                     }
                     if albumData.months.isEmpty && serverPhotoData.months.isEmpty && !viewModel.isLoading {
                         emptyContent
@@ -132,7 +132,7 @@ struct HistoryAlbumView: View {
 
     private var serverPhotoSections: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HistorySectionTitle(title: "서버 사진", subtitle: "\(viewModel.serverPhotos.count)장")
+            HistorySectionTitle(title: "업로드한 사진", subtitle: "\(viewModel.serverPhotos.count)장")
             ForEach(serverPhotoData.months) { group in
                 VStack(alignment: .leading, spacing: 12) {
                     HistorySectionTitle(title: group.title, subtitle: "\(group.photos.count)장")
@@ -145,7 +145,7 @@ struct HistoryAlbumView: View {
                             }
                             .buttonStyle(.gymupPressable)
                             .accessibilityLabel(
-                                "\(HistoryDateText.string(photo.capturedAt, format: "M월 d일")), 서버 운동 사진"
+                                "\(HistoryDateText.string(photo.capturedAt, format: "M월 d일")), 업로드한 운동 사진"
                             )
                             .accessibilityHint("사진 크게 보기")
                             .accessibilityIdentifier("history.album.serverPhoto.\(photo.id)")

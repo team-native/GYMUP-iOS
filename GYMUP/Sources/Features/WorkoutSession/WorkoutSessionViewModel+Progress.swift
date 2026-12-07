@@ -221,9 +221,9 @@ extension WorkoutSessionViewModel {
         failedServerAction = action
         if let apiError = error as? APIClientError,
            case let .server(_, detail) = apiError {
-            serverActionErrorMessage = detail.message
+            serverActionErrorMessage = detail.userMessage
         } else {
-            serverActionErrorMessage = error.localizedDescription
+            serverActionErrorMessage = "기록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."
         }
     }
 

@@ -173,7 +173,7 @@ extension WorkoutSessionViewModel {
             return false
         } catch {
             if case let APIClientError.server(_, detail) = error {
-                rewardErrorMessage = detail.message
+                rewardErrorMessage = detail.userMessage
             } else {
                 rewardErrorMessage = "운동 보상 정보를 불러오지 못했어요. 다시 시도해 주세요."
             }

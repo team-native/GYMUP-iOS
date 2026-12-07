@@ -35,7 +35,7 @@ final class WorkoutPlateCalculatorViewModelTests: XCTestCase {
         await viewModel.calculateIfAvailable()
 
         XCTAssertEqual(viewModel.response, localResult)
-        XCTAssertEqual(viewModel.serverErrorMessage, "서버 연결에 실패해 기존 계산 결과를 보여드려요.")
+        XCTAssertEqual(viewModel.serverErrorMessage, "연결이 원활하지 않아 기존 계산 결과를 보여드려요.")
         XCTAssertTrue(viewModel.canRetry)
         XCTAssertFalse(viewModel.isCalculating)
     }

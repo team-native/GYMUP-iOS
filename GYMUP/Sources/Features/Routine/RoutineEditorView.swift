@@ -68,7 +68,7 @@ struct RoutineEditorView: View {
             }
             isValidationToastVisible = false
         }
-        .alert("서버에 저장하지 못했어요", isPresented: $isSyncFailurePresented) {
+        .alert("루틴을 저장하지 못했어요", isPresented: $isSyncFailurePresented) {
             Button("다시 시도") { saveRoutine() }
             Button("계속 편집", role: .cancel) {}
         } message: {

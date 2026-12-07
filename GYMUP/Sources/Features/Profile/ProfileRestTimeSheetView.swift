@@ -131,7 +131,7 @@ struct ProfileRestTimeSheetView: View {
         .buttonStyle(.gymupPressable)
         .disabled(viewModel.isSaving)
         .accessibilityLabel("휴식 시간 저장")
-        .accessibilityHint("선택한 휴식 시간을 저장합니다. 서버 저장이 실패하면 다시 시도할 수 있습니다")
+        .accessibilityHint("선택한 휴식 시간을 저장합니다. 저장이 실패하면 다시 시도할 수 있습니다")
     }
 
     @ViewBuilder
@@ -175,7 +175,7 @@ struct ProfileRestTimeSheetView: View {
                     .buttonStyle(.gymupPressable)
                     .disabled(viewModel.isSaving)
                     .accessibilityLabel("\(spokenLabel(for: retrySeconds)) 설정 다시 시도")
-                    .accessibilityHint("서버에 같은 휴식 시간을 다시 저장합니다")
+                    .accessibilityHint("같은 휴식 시간을 다시 저장합니다")
                     .accessibilityIdentifier("profile.restTime.retrySave")
                 }
             }
@@ -296,9 +296,9 @@ final class ProfileRestTimeViewModel {
             return true
         } catch {
             if case let APIClientError.server(_, detail) = error {
-                errorMessage = detail.message
+                errorMessage = detail.userMessage
             } else {
-                errorMessage = "서버 저장에 실패했어요. 로컬 설정은 저장됐어요."
+                errorMessage = "계정에 저장하지 못했어요. 이 기기에는 저장됐어요."
             }
             retrySeconds = seconds
             return false

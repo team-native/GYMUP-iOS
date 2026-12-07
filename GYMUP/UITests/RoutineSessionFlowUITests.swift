@@ -207,7 +207,6 @@ final class RoutineSessionFlowUITests: XCTestCase {
         app.buttons["벤치프레스"].tap()
         XCTAssertTrue(app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "최고 무게 62.5 KG")).firstMatch.exists)
-        XCTAssertTrue(app.staticTexts["V2 · MVP 제외"].exists)
 
         app.buttons["history.growth.metric.예상 1RM"].tap()
         XCTAssertTrue(app.descendants(matching: .any)

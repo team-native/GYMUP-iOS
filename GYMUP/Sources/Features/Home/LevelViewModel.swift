@@ -86,7 +86,7 @@ final class LevelViewModel {
             serverLevel = try await service.fetch()
         } catch let error as APIClientError {
             if case let .server(_, detail) = error {
-                errorMessage = detail.message
+                errorMessage = detail.userMessage
             } else {
                 errorMessage = "레벨 정보를 불러오지 못했어요. 다시 시도해 주세요."
             }

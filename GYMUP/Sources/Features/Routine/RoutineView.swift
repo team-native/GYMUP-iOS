@@ -132,7 +132,7 @@ struct RoutineView: View {
             Text("운동 세트 설정을 확인해 주세요.")
         }
         .confirmationDialog(
-            "서버에 루틴을 저장하지 못했어요",
+            "루틴을 저장하지 못했어요",
             isPresented: isRoutineSyncFailurePresented,
             titleVisibility: .visible
         ) {
@@ -141,7 +141,7 @@ struct RoutineView: View {
                 routineSyncFailure = nil
                 startWorkout(failure.localRoutineID)
             }
-            Button("로컬로 시작") {
+            Button("이 기기에서 시작") {
                 guard let failure = routineSyncFailure else { return }
                 routineSyncFailure = nil
                 startLocalWorkout(failure.localRoutineID)
@@ -150,10 +150,10 @@ struct RoutineView: View {
                 routineSyncFailure = nil
             }
         } message: {
-            Text(routineSyncFailure?.message ?? "로컬 루틴은 저장되어 있어요.")
+            Text(routineSyncFailure?.message ?? "루틴은 이 기기에 저장되어 있어요.")
         }
         .confirmationDialog(
-            "서버에서 운동을 시작하지 못했어요",
+            "운동을 시작하지 못했어요",
             isPresented: isWorkoutStartFailurePresented,
             titleVisibility: .visible
         ) {

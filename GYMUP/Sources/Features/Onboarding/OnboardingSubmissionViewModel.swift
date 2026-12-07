@@ -63,8 +63,8 @@ enum OnboardingSubmissionRequestMapper {
 @Observable
 @MainActor
 final class OnboardingSubmissionViewModel {
-    static let unavailableServiceMessage = "이 빌드에서는 서버 저장이 설정되지 않아 저장되지 않았어요. " +
-        "로컬에서만 계속할 수 있어요."
+    static let unavailableServiceMessage = "지금은 계정에 저장할 수 없어요. " +
+        "이 기기에서만 계속할 수 있어요."
 
     private let service: OnboardingSubmissionServicing?
     private(set) var isSubmitting = false
@@ -125,9 +125,9 @@ final class OnboardingSubmissionViewModel {
 
     private static func message(for error: Error) -> String {
         if case let APIClientError.server(_, detail) = error {
-            return detail.message
+            return detail.userMessage
         }
-        return "서버 저장에 실패했어요. 다시 시도하거나 로컬에서 계속할 수 있어요."
+        return "저장하지 못했어요. 다시 시도하거나 이 기기에서 계속할 수 있어요."
     }
 
     private static func isConflict(_ error: Error, code: String) -> Bool {
