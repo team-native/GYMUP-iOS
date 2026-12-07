@@ -94,7 +94,24 @@ final class RoutineStore {
         self.defaults = defaults
         let stored = defaults?.data(forKey: storageKey)
             .flatMap { try? JSONDecoder().decode([RoutinePlan].self, from: $0) }
-        routines = stored.map(Self.removingLegacyEmptySample) ?? RoutinePlan.samples
+        routines = stored.map { Self.usingExercisePhotos(in: Self.removingLegacyEmptySample(from: $0)) }
+            ?? RoutinePlan.samples
+    }
+
+    /// 예전에 저장한 루틴은 부위별 공용 사진을 갖고 있다. 카탈로그에 있는 운동이면 그 운동의 사진으로 바꾼다.
+    static func usingExercisePhotos(in routines: [RoutinePlan]) -> [RoutinePlan] {
+        routines.map { routine in
+            var routine = routine
+            routine.exercises = routine.exercises.map { exercise in
+                guard let entry = ExerciseCatalog.entry(for: exercise.id),
+                      exercise.imageAssetName != entry.imageAssetName else { return exercise }
+                return RoutineExercise(id: exercise.id, name: exercise.name, imageAssetName: entry.imageAssetName,
+                                       setCount: exercise.setCount, repetitions: exercise.repetitions,
+                                       weight: exercise.weight, restSeconds: exercise.restSeconds,
+                                       measure: exercise.measure)
+            }
+            return routine
+        }
     }
 
     /// 예전 버전이 샘플로 넣어 둔 운동 없는 '빈 루틴'(id: empty)을 지운다. 사용자가 만든 빈 루틴은 남긴다.

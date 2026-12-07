@@ -105,6 +105,7 @@ struct WorkoutExerciseGuideScreen: View {
             muscleChips
             keySteps
             commonMistakes
+            guideNotes
         }
         .padding(.horizontal, 20)
         .padding(.top, 16)
@@ -174,6 +175,38 @@ struct WorkoutExerciseGuideScreen: View {
         }
     }
 
+    /// 서버 가이드의 안전 안내와 영상 출처. 영상은 출처를 표시하는 조건으로 쓰고 있어 꼭 보여 준다.
+    @ViewBuilder
+    private var guideNotes: some View {
+        let notice = guide?.safetyNotice?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let attribution = validMediaURL == nil ? "" :
+            (guide?.mediaAttribution?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
+        if !notice.isEmpty || !attribution.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                if !notice.isEmpty {
+                    Label {
+                        Text(notice)
+                            .font(GymupTypography.uiCaption)
+                            .foregroundStyle(GymupColors.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "exclamationmark.shield")
+                            .foregroundStyle(GymupColors.brandText)
+                    }
+                    .accessibilityIdentifier("workout.guide.safety-notice")
+                }
+                if !attribution.isEmpty {
+                    Text("영상 출처 · \(attribution)")
+                        .font(GymupTypography.uiCaption)
+                        .foregroundStyle(GymupColors.secondaryText.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("workout.guide.media-attribution")
+                }
+            }
+            .padding(.top, 4)
+        }
+    }
+
     private var footer: some View {
         Button(action: onClose) {
             Text("확인하고 시작")
@@ -224,13 +257,26 @@ private struct WorkoutGuideVideoPlayer: View {
             }
         }
         .onAppear {
-            guard player == nil else { return }
-            player = AVPlayer(url: url)
+            if player == nil { player = Self.makePlayer(url: url) }
+            player?.play()
         }
         .onChange(of: url) { _, newURL in
             player?.pause()
-            player = AVPlayer(url: newURL)
+            player = Self.makePlayer(url: newURL)
+            player?.play()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { notification in
+            guard let item = notification.object as? AVPlayerItem, item === player?.currentItem else { return }
+            player?.seek(to: .zero)
+            player?.play()
         }
         .onDisappear { player?.pause() }
+    }
+
+    /// 운동 중 음악을 끊지 않도록 소리 없이 재생한다. 소리는 영상 컨트롤에서 켤 수 있다.
+    private static func makePlayer(url: URL) -> AVPlayer {
+        let player = AVPlayer(url: url)
+        player.isMuted = true
+        return player
     }
 }

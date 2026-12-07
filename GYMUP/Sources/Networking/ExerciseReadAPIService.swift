@@ -12,6 +12,9 @@ struct ExerciseGuideResponse: Codable, Equatable {
     let targetMuscles: [String]
     let keyPoints: [String]
     let commonMistakes: [String]
+    /// 서버가 함께 주는 안전 안내와 시범 영상 출처. 예전 서버 응답에는 없을 수 있다.
+    var safetyNotice: String?
+    var mediaAttribution: String?
 }
 
 struct PreviousExerciseRecordQuery {
