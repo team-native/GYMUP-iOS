@@ -125,24 +125,13 @@ struct WorkoutTrainModeScreen: View {
     }
 
     private var exerciseProgress: some View {
-        // 지금 하는 운동 칸을 강조하고, 끝낸 운동 칸만 채운다.
-        let activeProgressIndex = min(exerciseIndex, max(totalExerciseCount - 1, 0))
-        return HStack(spacing: 4) {
-            ForEach(0..<max(totalExerciseCount, 1), id: \.self) { index in
-                Capsule()
-                    .fill(progressColor(for: index, activeIndex: activeProgressIndex))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 3)
-            }
-        }
+        WorkoutExerciseProgressBar(
+            exerciseIndex: exerciseIndex,
+            totalExerciseCount: totalExerciseCount,
+            completedSetCount: exercise.sets.filter(\.isCompleted).count,
+            totalSetCount: exercise.sets.count
+        )
         .padding(.horizontal, 20)
-        .accessibilityLabel("운동 진행 \(exerciseIndex + 1)/\(totalExerciseCount)")
-    }
-
-    private func progressColor(for index: Int, activeIndex: Int) -> Color {
-        if index < activeIndex { return GymupColors.secondaryText }
-        if index == activeIndex { return GymupColors.accent }
-        return GymupColors.overlay
     }
 
     /// 종료 버튼과 음악 버튼 자리를 같은 폭으로 잡아 제목·운동 시간이 화면 가운데에 오게 한다.
