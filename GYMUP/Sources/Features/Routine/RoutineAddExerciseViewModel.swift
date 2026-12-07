@@ -12,20 +12,17 @@ struct RoutineExerciseOption: Identifiable, Hashable {
         [equipment, muscleGroup, difficulty].compactMap { $0 }.joined(separator: " · ")
     }
 
-    static let all: [RoutineExerciseOption] = [
-        .init(exercise: RoutineExercise.upper[0], equipment: "바벨", muscleGroup: "가슴", difficulty: nil),
-        .init(exercise: RoutineExercise.upper[1], equipment: "덤벨", muscleGroup: "가슴", difficulty: "처음"),
-        .init(exercise: RoutineExercise.upper[3], equipment: "케이블", muscleGroup: "가슴", difficulty: nil),
-        .init(exercise: .init(id: "dips", name: "딥스", imageAssetName: "ExerciseHeroPhoto",
-                              setCount: 3, repetitions: 10, weight: 0, restSeconds: 90),
-               equipment: "맨몸", muscleGroup: "가슴", difficulty: "가슴 하부"),
-        .init(exercise: .init(id: "chest-press", name: "체스트 프레스 머신", imageAssetName: "ExerciseHeroPhoto",
-                              setCount: 3, repetitions: 10, weight: 40, restSeconds: 90),
-               equipment: "머신", muscleGroup: "가슴", difficulty: nil),
-        .init(exercise: RoutineExercise.back[0], equipment: "케이블", muscleGroup: "등", difficulty: nil),
-        .init(exercise: RoutineExercise.lower[0], equipment: "바벨", muscleGroup: "하체", difficulty: nil),
-        .init(exercise: RoutineExercise.upper[2], equipment: "덤벨", muscleGroup: "어깨", difficulty: nil)
-    ]
+    /// 운동 카탈로그 전체. 기본 루틴에 있던 운동은 원래 세트·중량 값을 그대로 쓴다.
+    static let all: [RoutineExerciseOption] = {
+        let presets = Dictionary(
+            (RoutineExercise.upper + RoutineExercise.lower + RoutineExercise.back).map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        return ExerciseCatalog.entries.map { entry in
+            RoutineExerciseOption(exercise: presets[entry.id] ?? entry.makeRoutineExercise(),
+                                  equipment: entry.equipment, muscleGroup: entry.category, difficulty: entry.focusMuscle)
+        }
+    }()
 }
 
 @Observable
