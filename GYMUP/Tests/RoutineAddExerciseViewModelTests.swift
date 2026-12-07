@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import GYMUP
 
@@ -37,6 +38,7 @@ final class RoutineAddExerciseViewModelTests: XCTestCase {
             XCTAssertEqual(entry.steps.count, 3, entry.id)
             XCTAssertFalse(entry.tip.isEmpty, entry.id)
             XCTAssertLessThanOrEqual(entry.repetitions, 100, entry.id)
+            XCTAssertNotNil(UIImage(named: entry.imageAssetName), "\(entry.id) 사진이 없어요")
         }
     }
 
