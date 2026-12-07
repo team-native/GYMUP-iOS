@@ -15,6 +15,8 @@ final class WorkoutMusicPlaybackViewModel {
     private var isAppleMusicPlaying = false
     private(set) var errorMessage: String?
     private(set) var needsSpotifyConnection = false
+    /// Spotify 계정 연결이 없으면(일반 사용자) 앱 안에서 재생하지 않고 Spotify 앱에서 연다.
+    private(set) var opensInSpotifyApp = false
     var selectedProvider: PlaylistProvider = .appleMusic
     var selectedPlaylistID: String?
     /// 루틴에 연결된 플레이리스트. 있으면 그 서비스와 항목을 먼저 고른다.
@@ -73,6 +75,8 @@ final class WorkoutMusicPlaybackViewModel {
     /// 시트를 열 때 Spotify 연결을 조용히 되살려 실제 재생 상태(재생/일시 정지)를 맞춘다.
     func refreshPlaybackState() async {
         guard selectedProvider == .spotify else { return }
+        opensInSpotifyApp = await !spotify.isConnected()
+        guard !opensInSpotifyApp else { return }
         await spotifyRemote.reconnectIfPossible()
     }
 
@@ -141,6 +145,9 @@ final class WorkoutMusicPlaybackViewModel {
             case .appleMusic:
                 try await appleMusic.play(playlistID: selectedPlaylistID)
                 isAppleMusicPlaying = true
+            case .spotify where await !spotify.isConnected():
+                opensInSpotifyApp = true
+                await SpotifyPlaylistLink.open(playlistID: selectedPlaylistID)
             case .spotify:
                 let accessToken = try await spotify.playbackAccessToken()
                 guard let configuration = SpotifyPlaylistConfiguration.from() else {

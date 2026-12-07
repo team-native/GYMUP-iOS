@@ -35,6 +35,13 @@ struct ProfilePlaylistTrackSelectionView: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: GymupSpacing.large) {
                     providerHeader
+                    if presentation.provider == .spotify, !viewModel.needsSpotifyConnection {
+                        // 계정이 연결돼 있어도 남의 공개 플레이리스트는 링크로 넣을 수 있다.
+                        SpotifyPlaylistLinkInput { item in
+                            selectedPlaylist = item
+                            saveErrorMessage = nil
+                        }
+                    }
                     catalogContent
                 }
                 .padding(.horizontal, GymupSpacing.large)
@@ -71,22 +78,24 @@ struct ProfilePlaylistTrackSelectionView: View {
     @ViewBuilder
     private var catalogContent: some View {
         if viewModel.needsSpotifyConnection {
-            VStack(alignment: .leading, spacing: GymupSpacing.medium) {
-                Text("Spotify 계정을 연결하면 플레이리스트를 읽어와요.")
-                    .font(GymupTypography.caption)
-                    .foregroundStyle(GymupColors.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: GymupSpacing.large) {
+                SpotifyPlaylistLinkInput { item in
+                    selectedPlaylist = item
+                    saveErrorMessage = nil
+                }
+                // Spotify 개발 모드에 등록된 계정만 로그인할 수 있어, 보조 경로로만 둔다.
                 Button {
                     Task { await viewModel.connectSpotify() }
                 } label: {
-                    HStack(spacing: GymupSpacing.small) {
-                        if viewModel.isLoading { ProgressView().controlSize(.small).tint(.white) }
-                        Text(viewModel.isLoading ? "Spotify 연결 중" : "Spotify 연결")
-                            .font(ProfileTypography.action)
+                    HStack(spacing: GymupSpacing.xSmall) {
+                        if viewModel.isLoading { ProgressView().controlSize(.small).tint(GymupColors.secondaryText) }
+                        Text(viewModel.isLoading ? "Spotify 계정 연결 중" : "등록된 테스트 계정이면 Spotify 계정으로 연결")
+                            .font(GymupTypography.caption)
+                            .underline()
                     }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(GymupColors.accent, in: Capsule())
+                    .foregroundStyle(GymupColors.secondaryText)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.gymupPressable)
                 .disabled(viewModel.isLoading)

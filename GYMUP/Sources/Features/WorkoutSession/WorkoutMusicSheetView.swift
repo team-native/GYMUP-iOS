@@ -64,7 +64,7 @@ struct WorkoutMusicSheetView: View {
                         .foregroundStyle(GymupColors.primaryText)
                         .lineLimit(2)
                         .accessibilityIdentifier("workout.music.playlist-name")
-                    Text("\(linked.provider.displayName) · 이 루틴에 연결됨")
+                    Text(viewModel.opensInSpotifyApp ? "Spotify 앱에서 열려요" : "\(linked.provider.displayName) · 이 루틴에 연결됨")
                         .font(GymupTypography.uiCaption)
                         .foregroundStyle(GymupColors.secondaryText)
                 }
@@ -96,7 +96,7 @@ struct WorkoutMusicSheetView: View {
                 if viewModel.isLoading {
                     ProgressView().controlSize(.small).tint(.white)
                 } else {
-                    Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
+                    Image(systemName: playSymbol)
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(.white)
                 }
@@ -107,8 +107,13 @@ struct WorkoutMusicSheetView: View {
         }
         .buttonStyle(.gymupPressable)
         .disabled(viewModel.isLoading)
-        .accessibilityLabel(viewModel.isPlaying ? "일시 정지" : "재생")
+        .accessibilityLabel(viewModel.opensInSpotifyApp ? "Spotify에서 열기" : viewModel.isPlaying ? "일시 정지" : "재생")
         .accessibilityIdentifier("workout.music.playback")
+    }
+
+    private var playSymbol: String {
+        if viewModel.opensInSpotifyApp { return "arrow.up.right" }
+        return viewModel.isPlaying ? "pause.fill" : "play.fill"
     }
 
     private var emptyState: some View {
