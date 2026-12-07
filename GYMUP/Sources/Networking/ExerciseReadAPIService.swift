@@ -12,6 +12,24 @@ struct ExerciseGuideResponse: Codable, Equatable {
     let targetMuscles: [String]
     let keyPoints: [String]
     let commonMistakes: [String]
+    /// 서버가 함께 주는 안전 안내와 시범 영상 출처. 예전 서버 응답에는 없을 수 있다.
+    var safetyNotice: String?
+    var mediaAttribution: String?
+}
+
+extension ExerciseGuideResponse {
+    /// 영상이 없는 운동은 서버가 mediaUrl을 null로 주거나 빼도 가이드 전체를 버리지 않도록 빈 문자열로 받는다.
+    /// 빈 문자열이면 가이드 화면은 운동 사진과 "영상 준비 중"을 보여 준다.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        exerciseId = try container.decode(String.self, forKey: .exerciseId)
+        mediaUrl = try container.decodeIfPresent(String.self, forKey: .mediaUrl) ?? ""
+        targetMuscles = try container.decode([String].self, forKey: .targetMuscles)
+        keyPoints = try container.decode([String].self, forKey: .keyPoints)
+        commonMistakes = try container.decode([String].self, forKey: .commonMistakes)
+        safetyNotice = try container.decodeIfPresent(String.self, forKey: .safetyNotice)
+        mediaAttribution = try container.decodeIfPresent(String.self, forKey: .mediaAttribution)
+    }
 }
 
 struct PreviousExerciseRecordQuery {
