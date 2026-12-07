@@ -48,6 +48,15 @@ struct PreviousExerciseRecordResponse: Codable, Equatable {
     let reps: Int?
     let setIndex: Int?
     let performedAt: String?
+    /// 지난 세션의 완료 세트 전체. 서버에 추가를 요청한 필드라 아직은 오지 않을 수 있다.
+    var sets: [PreviousExerciseSetRecord]?
+}
+
+struct PreviousExerciseSetRecord: Codable, Equatable {
+    /// 1부터 세는 세트 번호(세트 기록 API와 같은 기준).
+    let setIndex: Int
+    let weight: Double
+    let reps: Int
 }
 
 protocol ExerciseGuidanceReading {
