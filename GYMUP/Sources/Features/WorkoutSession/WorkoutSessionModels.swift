@@ -1,51 +1,5 @@
 import Foundation
 
-struct WorkoutSessionPreviousRecord: Equatable {
-    let weightKilograms: Double
-    let repetitions: Int
-    let setIndex: Int
-    let performedAtLabel: String
-
-    init?(response: PreviousExerciseRecordResponse) {
-        guard response.hasPreviousRecord,
-              let weight = response.weight,
-              let reps = response.reps,
-              let setIndex = response.setIndex,
-              let performedAt = response.performedAt else { return nil }
-        weightKilograms = weight
-        repetitions = reps
-        self.setIndex = setIndex
-        performedAtLabel = Self.dateLabel(from: performedAt)
-    }
-
-    var performanceText: String {
-        "\(weightKilograms.formatted(.number.precision(.fractionLength(0...1)))) × \(repetitions)"
-    }
-
-    var title: String {
-        let weight = weightKilograms.formatted(.number.precision(.fractionLength(0...1)))
-        return "이전 · \(performedAtLabel) \(weight)kg × \(repetitions)"
-    }
-
-    private static func dateLabel(from value: String) -> String {
-        let options: [ISO8601DateFormatter.Options] = [
-            [.withInternetDateTime, .withFractionalSeconds],
-            [.withInternetDateTime]
-        ]
-        for formatOptions in options {
-            let parser = ISO8601DateFormatter()
-            parser.formatOptions = formatOptions
-            guard let date = parser.date(from: value) else { continue }
-
-            let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "ko_KR")
-            formatter.dateFormat = "M월 d일"
-            return formatter.string(from: date)
-        }
-        return String(value.prefix(10))
-    }
-}
-
 struct WorkoutSessionSet: Identifiable, Equatable {
     let id: UUID
     var weightKilograms: Double
@@ -157,10 +111,7 @@ struct WorkoutSessionExercise: Identifiable, Equatable {
     }
 
     func previousPerformance(for setIndex: Int) -> String? {
-        if let previousRecord {
-            guard previousRecord.setIndex == setIndex + 1 else { return nil }
-            return previousRecord.performanceText
-        }
+        if let previousRecord { return previousRecord.performance(forSetNumber: setIndex + 1) }
         guard usesSampleHistory, lookupKey == "bench-press" else { return nil }
         return setIndex == 3 ? "60 × 6" : "60 × 8"
     }
