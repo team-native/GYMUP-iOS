@@ -22,6 +22,20 @@ final class ServerGuideDetailsTests: XCTestCase {
         XCTAssertNil(oldGuide.mediaAttribution)
     }
 
+    /// 영상이 없는 운동은 서버가 mediaUrl을 null로 주거나 빼도 나머지 가이드는 그대로 받아야 한다.
+    func testGuideWithoutVideoStillDecodes() throws {
+        for mediaField in [#""mediaUrl":null,"#, ""] {
+            let json = Data("""
+            {"exerciseId":"crunch",\(mediaField)"targetMuscles":["복근"],"keyPoints":["허리를 바닥에 붙입니다."],
+             "commonMistakes":["목 당기기"],"safetyNotice":"통증이 있으면 중단하세요."}
+            """.utf8)
+            let guide = try JSONDecoder().decode(ExerciseGuideResponse.self, from: json)
+            XCTAssertEqual(guide.mediaUrl, "")
+            XCTAssertEqual(guide.keyPoints, ["허리를 바닥에 붙입니다."])
+            XCTAssertEqual(guide.safetyNotice, "통증이 있으면 중단하세요.")
+        }
+    }
+
     /// 예전에 저장한 루틴의 공용 사진은 운동별 사진으로 바뀌고, 카탈로그에 없는 운동은 그대로 둔다.
     @MainActor
     func testStoredRoutinesSwitchToExercisePhotos() throws {
