@@ -114,31 +114,6 @@ struct WorkoutCompletionMetricTile: View {
     }
 }
 
-struct WorkoutCompletionProgressBar: View {
-    let value: Double
-    var tint: Color = WorkoutCompletionColors.red
-
-    private var progress: Double {
-        min(max(value, 0), 1)
-    }
-
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(WorkoutCompletionColors.elevatedSurface)
-
-                Capsule()
-                    .fill(tint)
-                    .frame(width: geometry.size.width * progress)
-            }
-            .animation(GymupMotion.progress, value: progress)
-        }
-        .frame(height: 7)
-        .accessibilityHidden(true)
-    }
-}
-
 struct WorkoutCompletionActionBar<Primary: View, Secondary: View>: View {
     let primary: Primary
     let secondary: Secondary
