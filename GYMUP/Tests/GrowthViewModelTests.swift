@@ -84,6 +84,22 @@ final class GrowthViewModelTests: XCTestCase {
     }
 
     @MainActor
+    func testStageIndexAndRemainingGrowthFollowServerGrowth() {
+        let emptyBar = GrowthViewModel(historyStore: HistoryStore(records: []), goalSettings: nil, serverGrowth: 0)
+        XCTAssertEqual(emptyBar.currentStageIndex, 0)
+        XCTAssertEqual(emptyBar.nextPlateProgress, 17)
+
+        let working = GrowthViewModel(historyStore: HistoryStore(records: []), goalSettings: nil, serverGrowth: 40)
+        XCTAssertEqual(working.currentStageIndex, 2)
+        XCTAssertEqual(working.nextPlateProgress, 11)
+
+        // 마지막 단계에서는 더 붙일 원판이 없으므로 남은 점수가 0이다.
+        let peak = GrowthViewModel(historyStore: HistoryStore(records: []), goalSettings: nil, serverGrowth: 100)
+        XCTAssertEqual(peak.currentStageIndex, 5)
+        XCTAssertEqual(peak.nextPlateProgress, 0)
+    }
+
+    @MainActor
     func testGrowthFactorValuesMatchDesign() {
         let viewModel = GrowthViewModel()
 
