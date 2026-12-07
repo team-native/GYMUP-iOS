@@ -33,7 +33,8 @@ struct GYMUPApp: App {
                 if isShowingSplash {
                     SplashView()
                         .task {
-                            try? await Task.sleep(for: .seconds(1.5))
+                            // 움직임 없는 로고 화면이라 길게 붙잡을 이유가 없다. 브랜드만 보이고 바로 넘어간다.
+                            try? await Task.sleep(for: .seconds(0.6))
                             guard !Task.isCancelled else { return }
                             isShowingSplash = false
                         }
