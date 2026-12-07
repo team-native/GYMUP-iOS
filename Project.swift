@@ -136,7 +136,12 @@ let project = Project(
             name: "GYMUP",
             buildAction: .buildAction(targets: ["GYMUP"]),
             testAction: .targets([.testableTarget(target: "GYMUPTests"), .testableTarget(target: "GYMUPUITests")]),
-            runAction: .runAction(executable: .target("GYMUP"))
+            // Xcode에서 실행하면 개발용 토큰 대신 Release와 같은 계정 로그인을 쓴다(로그아웃·회원 탈퇴 메뉴 포함).
+            // 개발용 토큰으로 돌리려면 Edit Scheme > Run > Arguments에서 체크를 끈다.
+            runAction: .runAction(
+                executable: .target("GYMUP"),
+                arguments: .arguments(launchArguments: [.launchArgument(name: "--account-auth", isEnabled: true)])
+            )
         ),
     ]
 )
