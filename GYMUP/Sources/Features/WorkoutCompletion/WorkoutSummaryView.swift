@@ -55,33 +55,10 @@ struct WorkoutSummaryView: View {
 
     private var growthCard: some View {
         WorkoutCompletionCard {
-            VStack(alignment: .leading, spacing: 9) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("GROWTH")
-                        .font(Font.custom("Archivo-SemiBold", size: 10, relativeTo: .caption))
-                        .tracking(1.2)
-                        .foregroundStyle(WorkoutCompletionColors.secondaryText)
-
-                    Text("\(data.previousGrowth) → \(data.growth)")
-                        .font(Font.custom("BarlowCondensed-ExtraBold", size: 18, relativeTo: .title3))
-                        .foregroundStyle(WorkoutCompletionColors.primaryText)
-                        .contentTransition(.numericText())
-
-                    Spacer(minLength: 8)
-
-                    Text("+\(data.growth - data.previousGrowth)")
-                        .font(Font.custom("Archivo-SemiBold", size: 12, relativeTo: .caption))
-                        .foregroundStyle(WorkoutCompletionColors.red)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(WorkoutCompletionColors.red.opacity(0.14), in: Capsule())
-                }
-
-                WorkoutCompletionProgressBar(value: Double(data.growth) / 100)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("성장도 \(data.previousGrowth)에서 \(data.growth), \(data.growth - data.previousGrowth) 상승")
-            .accessibilityIdentifier("workout.completion.growth")
+            WorkoutGrowthGainContent(previousGrowth: data.previousGrowth, growth: data.growth)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("성장도 \(data.previousGrowth)에서 \(data.growth), \(data.growth - data.previousGrowth) 상승")
+                .accessibilityIdentifier("workout.completion.growth")
         }
     }
 
