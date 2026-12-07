@@ -199,6 +199,8 @@ extension HomeView {
             growthViewModel: growthViewModel,
             rewardNotice: viewModel.rewardNotice,
             serverStage: avatarViewModel.avatar?.stage,
+            // 요청이 실패한 동안은 로컬 값이라 확정으로 보지 않는다. 그래야 재시도 성공 때 가짜 단계 상승이 뜨지 않는다.
+            isGrowthSettled: !avatarViewModel.isAvailable || avatarViewModel.avatar != nil,
             onOpenGrowth: { path.append(.growth) },
             onNewItem: { isNewItemPresented = true }
         )

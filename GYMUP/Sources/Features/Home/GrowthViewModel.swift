@@ -87,14 +87,21 @@ final class GrowthViewModel {
         stages.first(where: \.isCurrent) ?? stages[0]
     }
 
+    /// 0(EMPTY BAR) ~ 5(PEAK).
+    var currentStageIndex: Int { stages.firstIndex(where: \.isCurrent) ?? 0 }
+
     var stageTitle: String {
-        let stageNumber = (stages.firstIndex(where: \.isCurrent) ?? 0) + 1
+        let stageNumber = currentStageIndex + 1
         return "STAGE \(stageNumber) · \(currentStage.title)"
     }
 
     var barbellWeight: Int { currentStage.weight }
 
-    var nextPlateProgress: Int { max(currentStage.upperGrowth - growth + 1, 0) }
+    /// 다음 단계까지 남은 성장 점수. 마지막 단계(PEAK)면 0.
+    var nextPlateProgress: Int {
+        guard currentStageIndex < Self.stageDefinitions.count - 1 else { return 0 }
+        return max(currentStage.upperGrowth - growth + 1, 0)
+    }
 
     var stages: [GrowthStage] {
         Self.stageDefinitions.map { definition in
