@@ -50,6 +50,8 @@ let project = Project(
                 "GYMUP/Resources/Assets.xcassets",
                 .folderReference(path: "GYMUP/Resources/Fonts"),
                 "GYMUP/Resources/*.ttf",
+                // App Store 제출용 개인정보 매니페스트: UserDefaults 사용 이유와 서버로 보내는 데이터 종류.
+                "GYMUP/Resources/PrivacyInfo.xcprivacy",
             ],
             dependencies: [
                 .target(name: "GYMUPWidgetExtension"),
