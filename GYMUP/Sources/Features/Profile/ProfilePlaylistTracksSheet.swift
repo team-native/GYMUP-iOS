@@ -124,6 +124,16 @@ struct ProfilePlaylistTracksSheet: View {
                     .overlay { Capsule().strokeBorder(GymupColors.border, lineWidth: 1) }
                     .buttonStyle(.gymupPressable)
                     .accessibilityIdentifier("playlist.tracks.retry")
+                if viewModel.reference.provider == .spotify {
+                    Button("Spotify 앱에서 곡 보기") {
+                        Task { await SpotifyPlaylistLink.open(playlistID: viewModel.reference.playlistId) }
+                    }
+                    .font(ProfileTypography.action)
+                    .foregroundStyle(GymupColors.brandText)
+                    .frame(minHeight: 44)
+                    .buttonStyle(.gymupPressable)
+                    .accessibilityIdentifier("playlist.tracks.open-spotify")
+                }
             }
             .frame(maxWidth: .infinity, minHeight: 160)
         case let .loaded(tracks) where tracks.isEmpty:
