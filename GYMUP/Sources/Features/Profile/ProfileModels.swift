@@ -10,6 +10,10 @@ struct ProfileSummary {
     let restTimeSummary: String
     let notificationSummary: String
     let photoPermissionSummary: String
+    /// 0(EMPTY BAR) ~ 5(PEAK). 카드의 바벨 그림에 쓴다.
+    var stageIndex = 0
+    /// 진행 중인 목표가 있는지. 없으면 카드에서 목표 설정을 권한다.
+    var hasGoal = true
 }
 
 enum ProfileSampleData {

@@ -10,6 +10,7 @@ struct MyProfileView: View {
     private let routineService: RoutineAPIService?
     @State private var isLevelPresented = false
     @State private var isGoalHistoryPresented = false
+    @State private var isGoalCreationPresented = false
     var historyStore: HistoryStore = HistoryStore()
     @State private var goalStore = GoalStore.shared
     private var goals: [ProfileGoalRecord] { goalStore.goals(historyStore: historyStore) }
@@ -54,7 +55,8 @@ struct MyProfileView: View {
             focus: settings.map { "\(experienceTitles[$0.experience]) · \($0.purposes.joined(separator: " · "))" } ?? "목표를 설정해 주세요",
             workoutsPerWeek: settings?.frequency ?? 3, currentGoal: growth.goalTitle,
             goalDurationWeeks: settings?.weeks ?? 12, restTimeSummary: restTimeSummary,
-            notificationSummary: notificationSummary, photoPermissionSummary: "오운완 사진 촬영 · 저장"
+            notificationSummary: notificationSummary, photoPermissionSummary: "오운완 사진 촬영 · 저장",
+            stageIndex: growth.currentStageIndex, hasGoal: settings != nil
         )
     }
 
@@ -91,7 +93,12 @@ struct MyProfileView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 15) {
-                        ProfileLevelCard(profile: profile, level: levelViewModel.level) { isLevelPresented = true }
+                        ProfileLevelCard(
+                            profile: profile,
+                            level: levelViewModel.level,
+                            action: { isLevelPresented = true },
+                            onSetGoal: { isGoalCreationPresented = true }
+                        )
 
                         if let notificationPermissionSnapshot,
                            notificationPermissionSnapshot.shouldShowPermissionBanner {
@@ -174,6 +181,12 @@ struct MyProfileView: View {
             .navigationDestination(isPresented: $isGoalHistoryPresented) {
                 ProfileGoalHistoryView(historyStore: historyStore)
             }
+            .navigationDestination(isPresented: $isGoalCreationPresented) {
+                ProfileGoalCreationView(workoutsPerWeek: goalStore.settings?.frequency ?? 3) { newGoal in
+                    goalStore.start(newGoal, historyStore: historyStore)
+                    isGoalCreationPresented = false
+                }
+            }
             .navigationDestination(isPresented: $isNotificationSettingsPresented) {
                 ProfileNotificationSettingsView(
                     preferences: $settings.preferences,
@@ -210,9 +223,35 @@ struct MyProfileView: View {
         }
     }
 
+    @MainActor
+    private func refreshNotificationPermissionStatus() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        notificationPermissionSnapshot = ProfileNotificationPermissionSnapshot(settings: settings)
+        await self.settings.refreshReminders()
+    }
+
+    /// 성공하면 로그인 상태가 풀려 앱이 로그인 화면으로 바뀐다. 실패하면 이유를 알린다.
+    private func deleteAccount() {
+        guard let account, !isDeletingAccount else { return }
+        isDeletingAccount = true
+        Task {
+            defer { isDeletingAccount = false }
+            do {
+                try await account.deleteAccount()
+            } catch {
+                accountDeletionError = AccountSessionModel.deleteAccountFailureMessage(for: error)
+                GymupHaptics.play(.error)
+            }
+        }
+    }
+}
+
+// 화면 이동·요약 문구 헬퍼. 본문 길이 제한 때문에 extension으로 뺐다.
+extension MyProfileView {
     private var hasPresentedDetail: Bool {
         isLevelPresented
             || isGoalHistoryPresented
+            || isGoalCreationPresented
             || isNotificationSettingsPresented
             || isPhotoPermissionsPresented
             || isNotificationPermissionPresented
@@ -221,7 +260,8 @@ struct MyProfileView: View {
     }
 
     private var currentGoalSummary: String {
-        "\(currentGoal.type.rawValue) · \(currentGoal.durationWeeks)주 · 주 \(currentGoal.workoutsPerWeek)회"
+        guard goalStore.settings != nil else { return "아직 목표가 없어요" }
+        return "\(currentGoal.type.rawValue) · \(currentGoal.durationWeeks)주 · 주 \(currentGoal.workoutsPerWeek)회"
     }
 
     @ViewBuilder
@@ -244,28 +284,6 @@ struct MyProfileView: View {
             isPhotoPermissionsPresented = true
         case .playlist:
             isPlaylistPresented = true
-        }
-    }
-
-    @MainActor
-    private func refreshNotificationPermissionStatus() async {
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        notificationPermissionSnapshot = ProfileNotificationPermissionSnapshot(settings: settings)
-        await self.settings.refreshReminders()
-    }
-
-    /// 성공하면 로그인 상태가 풀려 앱이 로그인 화면으로 바뀐다. 실패하면 이유를 알린다.
-    private func deleteAccount() {
-        guard let account, !isDeletingAccount else { return }
-        isDeletingAccount = true
-        Task {
-            defer { isDeletingAccount = false }
-            do {
-                try await account.deleteAccount()
-            } catch {
-                accountDeletionError = AccountSessionModel.deleteAccountFailureMessage(for: error)
-                GymupHaptics.play(.error)
-            }
         }
     }
 }
