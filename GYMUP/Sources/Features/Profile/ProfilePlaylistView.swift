@@ -7,6 +7,7 @@ struct ProfilePlaylistView: View {
     @State private var selectedProvider: PlaylistProvider = .appleMusic
     @State private var selectionPresentation: PlaylistTrackSelectionPresentation?
     @State private var saveErrorMessage: String?
+    @State private var tracksPresentation: PlaylistTracksPresentation?
 
     private let routineService: RoutineAPIService?
     private let focusedRoutineID: String?
@@ -57,7 +58,10 @@ struct ProfilePlaylistView: View {
                                     routine: routine,
                                     reference: routine.linkedPlaylist,
                                     isPreparing: routineViewModel.preparingServerRoutineID == routine.id,
-                                    isDisabled: routineViewModel.isPreparingServerRoutineID
+                                    isDisabled: routineViewModel.isPreparingServerRoutineID,
+                                    onShowTracks: routine.linkedPlaylist.map { linked in
+                                        { tracksPresentation = PlaylistTracksPresentation(routineTitle: routine.title, reference: linked) }
+                                    }
                                 ) {
                                     saveErrorMessage = nil
                                     selectionPresentation = PlaylistTrackSelectionPresentation(
@@ -83,6 +87,15 @@ struct ProfilePlaylistView: View {
             ProfilePlaylistTrackSelectionView(presentation: presentation) { item in
                 try await savePlaylist(item, for: presentation.routineID)
             }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(GymupColors.canvas)
+        }
+        .sheet(item: $tracksPresentation) { presentation in
+            ProfilePlaylistTracksSheet(
+                routineTitle: presentation.routineTitle,
+                viewModel: PlaylistTracksViewModel(reference: presentation.reference)
+            )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .presentationBackground(GymupColors.canvas)
@@ -177,87 +190,6 @@ struct ProfilePlaylistView: View {
         )
         guard store.storePlaylistReference(reference, for: localRoutineID) else {
             throw APIClientError.invalidResponse
-        }
-    }
-
-    private struct RoutinePlaylistRow: View {
-        let routine: RoutinePlan
-        let reference: RoutinePlaylistReference?
-        let isPreparing: Bool
-        let isDisabled: Bool
-        let action: () -> Void
-        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-        var body: some View {
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: GymupSpacing.small) {
-                        HStack(spacing: GymupSpacing.medium) {
-                            icon
-                            details
-                        }
-                        actionButton.frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                } else {
-                    HStack(spacing: GymupSpacing.medium) {
-                        icon
-                        details
-                        actionButton
-                    }
-                }
-            }
-            .padding(.vertical, GymupSpacing.medium)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(GymupColors.separator).frame(height: 1)
-            }
-        }
-
-        private var icon: some View {
-            Image(systemName: "music.note")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(reference == nil ? GymupColors.secondaryText : GymupColors.brandText)
-                .frame(width: 40, height: 40)
-                .background(
-                    reference == nil ? GymupColors.surface : GymupColors.accent.opacity(0.14),
-                    in: RoundedRectangle(cornerRadius: GymupRadius.small)
-                )
-                .accessibilityHidden(true)
-        }
-
-        private var details: some View {
-            VStack(alignment: .leading, spacing: GymupSpacing.xSmall) {
-                Text(routine.title)
-                    .font(ProfileTypography.rowTitle)
-                    .foregroundStyle(GymupColors.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(reference.map { "\($0.provider.displayName) · \($0.playlistName)" } ?? "연결 안 됨")
-                    .font(ProfileTypography.caption)
-                    .foregroundStyle(GymupColors.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-        }
-
-        private var actionButton: some View {
-            Button(action: action) {
-                HStack(spacing: GymupSpacing.xSmall) {
-                    if isPreparing { ProgressView().controlSize(.small) }
-                    Text(isPreparing ? "준비 중" : (reference == nil ? "연결" : "변경"))
-                        .font(ProfileTypography.caption)
-                }
-                .foregroundStyle(GymupColors.primaryText)
-                .padding(.horizontal, GymupSpacing.large)
-                .frame(minWidth: 56, minHeight: 44)
-                .overlay { Capsule().strokeBorder(GymupColors.border, lineWidth: 1) }
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.gymupPressable)
-            .disabled(isDisabled)
-            .accessibilityLabel("\(routine.title) 플레이리스트 \(reference == nil ? "연결" : "변경")")
-            .accessibilityHint("선택한 음악 서비스의 플레이리스트를 연결합니다")
-            .accessibilityIdentifier("playlist.routine.\(routine.id).edit")
         }
     }
 }

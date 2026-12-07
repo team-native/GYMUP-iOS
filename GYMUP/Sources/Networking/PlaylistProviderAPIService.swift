@@ -77,8 +77,8 @@ struct SpotifyPlaylistConfiguration {
 }
 
 struct SpotifyPlaylistProvider {
-    private let configuration: SpotifyPlaylistConfiguration?
-    private let session: URLSession
+    let configuration: SpotifyPlaylistConfiguration?
+    let session: URLSession
     private let credentialStore: SpotifyCredentialStore
 
     init(
@@ -207,7 +207,7 @@ struct SpotifyPlaylistProvider {
         return results
     }
 
-    private func validCredentials(configuration: SpotifyPlaylistConfiguration) async throws -> SpotifyCredentials {
+    func validCredentials(configuration: SpotifyPlaylistConfiguration) async throws -> SpotifyCredentials {
         guard let credentials = await credentialStore.load() else {
             throw PlaylistProviderError.notConnected("Spotify 계정을 연결해 주세요.")
         }
@@ -217,7 +217,7 @@ struct SpotifyPlaylistProvider {
         return credentials
     }
 
-    private func refreshCredentials(
+    func refreshCredentials(
         _ credentials: SpotifyCredentials,
         configuration: SpotifyPlaylistConfiguration
     ) async throws -> SpotifyCredentials {
@@ -304,7 +304,7 @@ struct SpotifyPlaylistProvider {
             .replacingOccurrences(of: "=", with: "")
     }
 
-    private static func message(for statusCode: Int) -> String {
+    static func message(for statusCode: Int) -> String {
         switch statusCode {
         case 403: "Spotify에서 플레이리스트 접근이 거부됐어요. 권한을 확인해 주세요."
         case 429: "Spotify 요청이 많아요. 잠시 후 다시 시도해 주세요."
