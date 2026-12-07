@@ -11,32 +11,48 @@ struct WorkoutRestLiveActivity: Widget {
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
+                // 타이머 Text는 가능한 폭을 모두 차지하므로 center에 두면 leading·trailing이 밀려 사라진다.
+                // 그래서 타이머는 leading에 고정 폭으로 두고, 모서리가 둥근 섬 안쪽으로 여백을 준다.
                 DynamicIslandExpandedRegion(.leading) {
-                    Text("REST")
-                        .font(.custom("Archivo-SemiBold", size: 10))
-                        .foregroundStyle(WorkoutLiveColors.brand)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("REST")
+                            .font(.custom("Archivo-SemiBold", size: 10))
+                            .foregroundStyle(WorkoutLiveColors.brandText)
+                        Text(timerInterval: context.state.restStartedAt...context.state.restEndsAt, countsDown: true, showsHours: false)
+                            .font(.custom("BarlowCondensed-Bold", size: 28))
+                            .foregroundStyle(WorkoutLiveColors.primary)
+                            .monospacedDigit()
+                            .frame(width: 64, alignment: .leading)
+                    }
+                    .padding(.leading, 8)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text("\(context.state.exerciseIndex) / \(context.state.totalExerciseCount)")
-                        .font(.custom("GothicA1-Medium", size: 11))
-                        .foregroundStyle(WorkoutLiveColors.secondary)
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    Text(timerInterval: context.state.restStartedAt...context.state.restEndsAt, countsDown: true, showsHours: false)
-                        .font(.custom("BarlowCondensed-Bold", size: 24))
-                        .foregroundStyle(WorkoutLiveColors.primary)
-                        .monospacedDigit()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("\(context.state.exerciseIndex) / \(context.state.totalExerciseCount)")
+                            .font(.custom("GothicA1-Medium", size: 11))
+                            .foregroundStyle(WorkoutLiveColors.secondary)
+                        Text(nextSetText(context.state))
+                            .font(.custom("BarlowCondensed-ExtraBold", size: 17))
+                            .foregroundStyle(WorkoutLiveColors.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .padding(.trailing, 8)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(context.state.exerciseName)
                             .font(.custom("GothicA1-Medium", size: 12))
                             .foregroundStyle(WorkoutLiveColors.secondary)
-                        Spacer()
-                        Text(nextSetText(context.state))
-                            .font(.custom("BarlowCondensed-ExtraBold", size: 15))
-                            .foregroundStyle(WorkoutLiveColors.primary)
+                            .lineLimit(1)
+                        ProgressView(timerInterval: context.state.restStartedAt...context.state.restEndsAt, countsDown: false) {
+                            EmptyView()
+                        } currentValueLabel: {
+                            EmptyView()
+                        }
+                        .tint(WorkoutLiveColors.brand)
                     }
+                    .padding(.horizontal, 8)
                 }
             } compactLeading: {
                 Image(systemName: "timer")
@@ -47,6 +63,8 @@ struct WorkoutRestLiveActivity: Widget {
                     .font(.custom("BarlowCondensed-Bold", size: 13))
                     .foregroundStyle(WorkoutLiveColors.brandText)
                     .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 32, alignment: .trailing)
             } minimal: {
                 Image(systemName: "timer")
                     .font(.system(size: 11, weight: .semibold))
