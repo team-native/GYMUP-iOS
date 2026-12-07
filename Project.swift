@@ -90,15 +90,14 @@ let project = Project(
                         "NSExtensionPointIdentifier": "com.apple.widgetkit-extension",
                     ],
                     "NSSupportsLiveActivities": true,
+                    // 라이브 액티비티가 실제로 쓰는 폰트만 넣는다(WorkoutRestLiveActivity.swift 기준).
                     "UIAppFonts": [
-                        "Fonts/BarlowCondensed-Black.ttf",
-                        "Fonts/BarlowCondensed-Bold.ttf",
-                        "Fonts/BarlowCondensed-ExtraBold.ttf",
-                        "Fonts/GothicA1-Medium.ttf",
-                        "Fonts/GothicA1-SemiBold.ttf",
-                        "Fonts/GothicA1-Bold.ttf",
-                        "Fonts/GothicA1-ExtraBold.ttf",
-                        "Fonts/Archivo[wdth,wght].ttf",
+                        "BarlowCondensed-Black.ttf",
+                        "BarlowCondensed-Bold.ttf",
+                        "BarlowCondensed-ExtraBold.ttf",
+                        "GothicA1-Medium.ttf",
+                        "GothicA1-Bold.ttf",
+                        "Archivo[wdth,wght].ttf",
                     ],
                 ]
             ),
@@ -107,7 +106,12 @@ let project = Project(
                 "GYMUP/Sources/Features/WorkoutSession/WorkoutRestActivityAttributes.swift",
                 "GYMUP/Sources/Features/WorkoutSession/WorkoutRestTimerIntent.swift",
             ],
-            resources: [.folderReference(path: "GYMUP/Resources/Fonts")],
+            resources: [
+                .glob(
+                    pattern: "GYMUP/Resources/Fonts/*.ttf",
+                    excluding: ["GYMUP/Resources/Fonts/GothicA1-SemiBold.ttf", "GYMUP/Resources/Fonts/GothicA1-ExtraBold.ttf"]
+                ),
+            ],
             dependencies: []
         ),
         .target(
