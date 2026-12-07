@@ -37,16 +37,8 @@ struct ExerciseCatalogEntry: Hashable {
         self.mistakes = mistakes
     }
 
-    var imageAssetName: String {
-        switch category {
-        case "가슴": "R1RoutineUpper"
-        case "등": "R1RoutineBack"
-        case "하체": "R1RoutineLower"
-        case "어깨": "ExerciseChalkPhoto"
-        case "팔": "ExerciseInclinePhoto"
-        default: "ExerciseHeroPhoto"
-        }
-    }
+    /// 운동마다 그 운동을 하는 모습을 담은 사진(Assets.xcassets/Exercises).
+    var imageAssetName: String { "Exercise-\(id)" }
 
     /// 목록 두 번째 줄에 보여 줄 주 근육. 부위 이름과 같으면 다음 근육을 쓴다.
     var focusMuscle: String? {
