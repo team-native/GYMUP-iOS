@@ -146,6 +146,7 @@ struct RoutineDetailView: View {
                         height: 50, cornerRadius: 999, action: onStart)
         }
         .padding(.horizontal, 36)
+        .gymupHomeButtonDeviceBottomPadding()
         .background(GymupColors.canvas)
     }
 

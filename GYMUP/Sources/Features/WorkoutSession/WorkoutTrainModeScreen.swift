@@ -224,7 +224,7 @@ struct WorkoutTrainModeScreen: View {
         }
         .padding(.horizontal, 36)
         .frame(height: 50)
-        .padding(.bottom, 0)
+        .gymupHomeButtonDeviceBottomPadding()
         .background(GymupColors.canvas)
     }
 

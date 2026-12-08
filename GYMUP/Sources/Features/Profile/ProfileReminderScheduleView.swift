@@ -51,7 +51,7 @@ struct ProfileReminderScheduleView: View {
             .accessibilityIdentifier("reminder.save")
             .padding(.horizontal, 36)
             .padding(.top, GymupSpacing.small)
-            .padding(.bottom, 0)
+            .gymupHomeButtonDeviceBottomPadding()
             .background(GymupColors.canvas)
         }
     }

@@ -74,9 +74,11 @@ struct HomeView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 0)
-                // 큰 글씨에서는 탭바가 커지므로 마이 화면처럼 아래 여백을 늘려 마지막 카드가 가려지지 않게 한다.
-                .padding(.bottom, usesAccessibleLayout ? 120 : 24)
+                // 상태 표시줄과 날짜·제목이 붙어 보이지 않게 띄운다.
+                .padding(.top, 12)
+                // 탭 화면의 NavigationStack 안 스크롤에는 탭바 inset이 전달되지 않는다.
+                // 작은 화면(iPhone SE)에서 오늘의 루틴 카드가 탭바에 가려지지 않도록 탭바 높이만큼 더 띄운다.
+                .padding(.bottom, usesAccessibleLayout ? 120 : MainTabView.tabBarHeight(isAccessibilitySize: false) + 24)
             }
             .background(GymupColors.canvas.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)

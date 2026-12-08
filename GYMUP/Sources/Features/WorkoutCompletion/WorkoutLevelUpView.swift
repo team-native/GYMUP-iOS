@@ -188,6 +188,7 @@ struct WorkoutLevelUpView: View {
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 4)
+        .gymupHomeButtonDeviceBottomPadding()
         .background {
             WorkoutCompletionColors.canvas
                 .ignoresSafeArea(edges: .bottom)

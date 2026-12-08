@@ -42,6 +42,7 @@ struct RoutineAddExerciseView: View {
             .padding(.horizontal, 16)
             .padding(.top, 16)
             .padding(.bottom, 8)
+            .gymupHomeButtonDeviceBottomPadding()
             .background(GymupColors.surface)
         }
         .overlay(alignment: .top) {

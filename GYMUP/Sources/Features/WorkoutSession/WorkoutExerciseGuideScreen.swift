@@ -219,6 +219,7 @@ struct WorkoutExerciseGuideScreen: View {
         .buttonStyle(.gymupPressable)
         .padding(.horizontal, 36)
         .accessibilityIdentifier("workout.guide.confirm")
+        .gymupHomeButtonDeviceBottomPadding()
         .background(GymupColors.canvas)
     }
 

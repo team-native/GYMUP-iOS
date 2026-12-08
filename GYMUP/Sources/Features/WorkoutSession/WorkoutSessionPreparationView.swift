@@ -34,6 +34,7 @@ struct WorkoutSessionPreparationView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, GymupSpacing.medium)
                 .padding(.bottom, GymupSpacing.small)
+                .gymupHomeButtonDeviceBottomPadding()
                 .background(GymupColors.canvas)
         }
     }
