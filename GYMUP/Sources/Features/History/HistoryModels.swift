@@ -45,6 +45,8 @@ struct WorkoutRecord: Identifiable, Hashable, Codable {
     let exercises: [WorkoutExerciseRecord]
     var routineCompleted = false
     var earnedExperience: Int?
+    /// 서버에도 저장된 운동이면 그 운동 ID. 기록 탭에서 같은 운동이 두 번 나오지 않게 쓴다.
+    var serverWorkoutID: String?
 
     var accessibilityDescription: String {
         let date = HistoryDateText.string(self.date, format: "M월 d일 EEEE")

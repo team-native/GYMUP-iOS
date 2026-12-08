@@ -191,6 +191,7 @@ extension WorkoutSessionView {
                 completedAt: completedAt
             )
             record.earnedExperience = viewModel.completionData?.earnedXP
+            record.serverWorkoutID = viewModel.serverWorkoutID
             if record.setCount > 0 {
                 historyStore.add(record)
             }

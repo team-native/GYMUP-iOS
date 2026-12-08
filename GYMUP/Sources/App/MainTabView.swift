@@ -62,10 +62,7 @@ struct MainTabView: View {
         let photosService = apiServices?.photos
         self.workoutDetailService = workoutDetailService
         self.photosService = photosService
-        _historyListViewModel = State(initialValue: HistoryListViewModel(
-            service: workoutReadService,
-            routineStore: routineStore
-        ))
+        _historyListViewModel = State(initialValue: HistoryListViewModel(service: workoutReadService))
 #if DEBUG
         completionTestData = ProcessInfo.processInfo.arguments.contains("--uitest-e1-completion")
             ? Self.makeCompletionTestData()
