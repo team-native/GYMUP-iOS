@@ -62,6 +62,8 @@ struct HomeGrowthCard: View {
         Text(stageTitle)
             .font(GymupTypography.label)
             .tracking(0.17)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .foregroundStyle(GymupColors.brandText)
     }
 
@@ -87,6 +89,8 @@ struct HomeGrowthCard: View {
                 .font(GymupTypography.uiMedium)
                 .tracking(-0.09)
                 .lineLimit(usesAccessibleLayout ? nil : 1)
+                // 좁은 화면에서 STAGE 문구와 한 줄에 놓일 때 말줄임 대신 글자를 조금 줄인다.
+                .minimumScaleFactor(0.8)
             Image("H1IconChevronRight")
                 .resizable()
                 .frame(width: 16, height: 16)

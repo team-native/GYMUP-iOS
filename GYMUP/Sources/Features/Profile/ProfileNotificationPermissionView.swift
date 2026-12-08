@@ -290,6 +290,7 @@ private struct ProfileNotificationPermissionActionPanel: View {
         .padding(.horizontal, GymupSpacing.large)
         .padding(.top, GymupSpacing.small)
         .padding(.bottom, GymupSpacing.small)
+        .gymupHomeButtonDeviceBottomPadding()
     }
 }
 

@@ -136,6 +136,8 @@ struct WorkoutExerciseCompleteScreen: View {
         }
         .padding(.horizontal, 36)
         .padding(.top, 0)
+        // 마지막 줄이 높이 34의 글자 버튼이라 자체 여백이 있어 조금만 더 띄운다.
+        .gymupHomeButtonDeviceBottomPadding(8)
         .background(GymupColors.canvas)
     }
 }
