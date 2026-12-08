@@ -128,7 +128,6 @@ struct HistoryListEntry: Identifiable {
 @MainActor
 final class HistoryListViewModel {
     private let service: WorkoutListReading?
-    private let routineStore: RoutineStore?
     private let nowProvider: () -> Date
 
     private(set) var serverRecords: [HistoryServerWorkout] = []
@@ -137,87 +136,74 @@ final class HistoryListViewModel {
 
     init(
         service: WorkoutListReading?,
-        routineStore: RoutineStore?,
         nowProvider: @escaping () -> Date = { .now }
     ) {
         self.service = service
-        self.routineStore = routineStore
         self.nowProvider = nowProvider
     }
 
+    /// 이 폰에서 끝낸 운동은 로컬 기록(PR 수 등 더 자세함)을 쓰고, 같은 운동의 서버 기록은 뺀다.
     func entries(localRecords: [WorkoutRecord]) -> [HistoryListEntry] {
+        let localServerIDs = Set(localRecords.compactMap(\.serverWorkoutID))
         let entries = localRecords.map(HistoryListEntry.init(localRecord:))
-            + serverRecords.map(HistoryListEntry.init(serverRecord:))
+            + serverRecords
+                .filter { !localServerIDs.contains($0.id) }
+                .map(HistoryListEntry.init(serverRecord:))
         return entries.sorted { $0.date > $1.date }
     }
 
+    /// 루틴과 상관없이 내 운동 기록 전체를 불러온다.
+    /// 앱을 새로 깔거나 루틴을 지워도 서버에 남은 기록이 보여야 한다.
     func refresh() async {
-        let routineIDs = currentServerRoutineIDs
-        guard let service,
-              !routineIDs.isEmpty,
-              !isLoading
-        else {
-            return
-        }
-        await load(routineIDs: routineIDs, using: service)
+        guard let service, !isLoading else { return }
+        await load(using: service)
     }
 
     func retry() async {
         await refresh()
     }
 
-    private var currentServerRoutineIDs: Set<String> {
-        Set(routineStore?.routines.compactMap(\.serverRoutineId).filter { !$0.isEmpty } ?? [])
-    }
-
-    private func load(routineIDs: Set<String>, using service: WorkoutListReading) async {
+    private func load(using service: WorkoutListReading) async {
         guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
 
         do {
-            serverRecords = try await fetchRecords(for: routineIDs, using: service)
+            serverRecords = try await fetchRecords(using: service)
             errorMessage = nil
         } catch {
             errorMessage = Self.message(for: error)
         }
     }
 
-    private func fetchRecords(
-        for routineIDs: Set<String>,
-        using service: WorkoutListReading
-    ) async throws -> [HistoryServerWorkout] {
+    private func fetchRecords(using service: WorkoutListReading) async throws -> [HistoryServerWorkout] {
         var recordsByID: [String: HistoryServerWorkout] = [:]
         let dateRange = Self.dateRange(now: nowProvider())
+        var cursor: String?
+        var seenCursors = Set<String>()
 
-        for routineID in routineIDs.sorted() {
-            var cursor: String?
-            var seenCursors = Set<String>()
+        while true {
+            let query = ListWorkoutsQuery(
+                cursor: cursor,
+                size: 100,
+                from: dateRange.from,
+                endDate: dateRange.to
+            )
+            let response = try await service.list(query)
 
-            while true {
-                let query = ListWorkoutsQuery(
-                    cursor: cursor,
-                    size: 100,
-                    from: dateRange.from,
-                    endDate: dateRange.to,
-                    routineId: routineID
-                )
-                let response = try await service.list(query)
-
-                for item in response.items {
-                    guard let record = HistoryServerWorkout(response: item) else {
-                        throw APIClientError.invalidResponse
-                    }
-                    recordsByID[record.id] = record
-                }
-
-                guard let nextCursor = response.nextCursor, !nextCursor.isEmpty else { break }
-                guard seenCursors.insert(nextCursor).inserted else {
+            for item in response.items {
+                guard let record = HistoryServerWorkout(response: item) else {
                     throw APIClientError.invalidResponse
                 }
-                cursor = nextCursor
+                recordsByID[record.id] = record
             }
+
+            guard let nextCursor = response.nextCursor, !nextCursor.isEmpty else { break }
+            guard seenCursors.insert(nextCursor).inserted else {
+                throw APIClientError.invalidResponse
+            }
+            cursor = nextCursor
         }
 
         return recordsByID.values.sorted { $0.date > $1.date }

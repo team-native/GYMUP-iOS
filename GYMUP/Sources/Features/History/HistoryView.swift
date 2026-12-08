@@ -25,7 +25,7 @@ struct HistoryView: View {
         onGrowthPresented: @escaping (Bool) -> Void = { _ in }
     ) {
         self.store = store
-        _listViewModel = Bindable(wrappedValue: listViewModel ?? HistoryListViewModel(service: nil, routineStore: nil))
+        _listViewModel = Bindable(wrappedValue: listViewModel ?? HistoryListViewModel(service: nil))
         self.workoutDetailService = workoutDetailService
         self.photosService = photosService
         self.onOpenRoutines = onOpenRoutines

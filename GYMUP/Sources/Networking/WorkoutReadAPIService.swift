@@ -5,15 +5,18 @@ struct ListWorkoutsQuery {
     let size: Int
     let from: String
     let endDate: String
-    let routineId: String
+    /// 비우면 루틴과 상관없이 내 운동 기록 전체를 받는다.
+    var routineId: String?
 
     var queryItems: [URLQueryItem] {
         var items = [
             URLQueryItem(name: "size", value: String(size)),
             URLQueryItem(name: "from", value: from),
-            URLQueryItem(name: "to", value: endDate),
-            URLQueryItem(name: "routineId", value: routineId)
+            URLQueryItem(name: "to", value: endDate)
         ]
+        if let routineId, !routineId.isEmpty {
+            items.append(URLQueryItem(name: "routineId", value: routineId))
+        }
         if let cursor {
             items.insert(URLQueryItem(name: "cursor", value: cursor), at: 0)
         }

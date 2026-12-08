@@ -24,13 +24,8 @@ final class HistoryListViewModelTests: XCTestCase {
             .success(ListWorkoutsResponse(items: [first], nextCursor: "next-page")),
             .success(ListWorkoutsResponse(items: [second], nextCursor: nil))
         ])
-        let routineStore = makeRoutineStore()
         let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-11-06T17:30:00Z"))
-        let viewModel = HistoryListViewModel(
-            service: service,
-            routineStore: routineStore,
-            nowProvider: { now }
-        )
+        let viewModel = HistoryListViewModel(service: service, nowProvider: { now })
 
         await viewModel.refresh()
 
@@ -40,7 +35,9 @@ final class HistoryListViewModelTests: XCTestCase {
         XCTAssertEqual(service.requests[0].size, 100)
         XCTAssertEqual(service.requests[0].from, "1970-01-01")
         XCTAssertEqual(service.requests[0].endDate, "2026-11-06")
-        XCTAssertEqual(service.requests[0].routineId, "server-routine-1")
+        // 루틴과 상관없이 전체 기록을 받는다.
+        XCTAssertNil(service.requests[0].routineId)
+        XCTAssertNil(service.requests[0].queryItems.first { $0.name == "routineId" })
         XCTAssertEqual(viewModel.serverRecords.map(\.id), ["workout-first", "workout-second"])
         XCTAssertNil(viewModel.errorMessage)
     }
@@ -50,7 +47,7 @@ final class HistoryListViewModelTests: XCTestCase {
         let service = WorkoutListServiceStub([
             .success(ListWorkoutsResponse(items: [workout()], nextCursor: nil))
         ])
-        let viewModel = HistoryListViewModel(service: service, routineStore: makeRoutineStore())
+        let viewModel = HistoryListViewModel(service: service)
 
         await viewModel.refresh()
 
@@ -116,7 +113,7 @@ final class HistoryListViewModelTests: XCTestCase {
             .failure(.server(statusCode: 503, detail: serverDetail)),
             .success(ListWorkoutsResponse(items: [retryRecord], nextCursor: nil))
         ])
-        let viewModel = HistoryListViewModel(service: service, routineStore: makeRoutineStore())
+        let viewModel = HistoryListViewModel(service: service)
 
         await viewModel.refresh()
         await viewModel.refresh()
@@ -138,11 +135,54 @@ final class HistoryListViewModelTests: XCTestCase {
         XCTAssertEqual(entries.count, 2)
     }
 
+    /// 앱을 새로 깔아 서버 루틴 ID가 하나도 없어도 서버 기록을 불러온다.
     @MainActor
-    private func makeRoutineStore() -> RoutineStore {
-        let store = RoutineStore(defaults: nil)
-        XCTAssertTrue(store.storeServerRoutineID("server-routine-1", for: "upper-a"))
-        return store
+    func testRefreshLoadsServerRecordsWithoutAnyLocalRoutine() async {
+        let service = WorkoutListServiceStub([
+            .success(ListWorkoutsResponse(items: [workout(id: "old-phone-workout")], nextCursor: nil))
+        ])
+        let viewModel = HistoryListViewModel(service: service)
+
+        await viewModel.refresh()
+
+        XCTAssertEqual(service.requests.count, 1)
+        XCTAssertEqual(viewModel.entries(localRecords: []).map(\.id), ["server-old-phone-workout"])
+    }
+
+    /// 이 폰에서 끝낸 운동은 로컬 기록만 남기고 같은 서버 기록은 뺀다.
+    @MainActor
+    func testEntriesDropServerRecordAlreadySavedLocally() async throws {
+        var localRecord = try XCTUnwrap(HistorySampleData.records.first)
+        localRecord.serverWorkoutID = "same-workout"
+        let service = WorkoutListServiceStub([
+            .success(ListWorkoutsResponse(
+                items: [workout(id: "same-workout"), workout(id: "other-device-workout")],
+                nextCursor: nil
+            ))
+        ])
+        let viewModel = HistoryListViewModel(service: service)
+
+        await viewModel.refresh()
+        let entries = viewModel.entries(localRecords: [localRecord])
+
+        XCTAssertEqual(entries.count, 2)
+        XCTAssertTrue(entries.contains { $0.localRecordID == localRecord.id })
+        XCTAssertTrue(entries.contains { $0.id == "server-other-device-workout" })
+        XCTAssertFalse(entries.contains { $0.id == "server-same-workout" })
+    }
+
+    /// 예전에 저장된 로컬 기록(서버 운동 ID 없음)도 그대로 읽힌다.
+    func testLegacyLocalRecordDecodesWithoutServerWorkoutID() throws {
+        let record = try XCTUnwrap(HistorySampleData.records.first)
+        var json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(record)) as? [String: Any]
+        )
+        json.removeValue(forKey: "serverWorkoutID")
+        let decoded = try JSONDecoder().decode(
+            WorkoutRecord.self, from: JSONSerialization.data(withJSONObject: json)
+        )
+        XCTAssertNil(decoded.serverWorkoutID)
+        XCTAssertEqual(decoded.id, record.id)
     }
 
     private func workout(
